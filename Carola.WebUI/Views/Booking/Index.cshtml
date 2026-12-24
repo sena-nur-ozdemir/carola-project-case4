@@ -1,0 +1,71 @@
+﻿@model BookingViewModel
+@{
+    Layout = "~/Views/Shared/_CarolaLayout.cshtml";
+    ViewData["Title"] = "Book your vehicle";
+}
+<link rel="stylesheet" href="~/css/carola-booking.css" asp-append-version="true" />
+<section class="carola-booking">
+    <div class="container">
+        <div class="section-title mb_40">
+            <span class="sub-title">Booking</span>
+            <h1 class="title">Book your vehicle</h1>
+        </div>
+        @if (TempData["BookingError"] is string error)
+        {
+            <div class="alert alert-danger" role="alert">@error</div>
+        }
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="booking-panel">
+                    <h2>Rental dates</h2>
+                    <form asp-area="" asp-controller="Booking" asp-action="Index" method="get">
+                        <input type="hidden" name="carId" value="@Model.CarId" />
+                        <div class="booking-row">
+                            <div><label for="quotePickup">Pickup date</label><input id="quotePickup" name="pickupDate" type="date" class="form-control" value="@(Model.PickupDate?.ToString("yyyy-MM-dd"))" min="@DateTime.Today.ToString("yyyy-MM-dd")" required /></div>
+                            <div><label for="quoteReturn">Return date</label><input id="quoteReturn" name="returnDate" type="date" class="form-control" value="@(Model.ReturnDate?.ToString("yyyy-MM-dd"))" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required /></div>
+                        </div>
+                        <p class="booking-hint">Pickup and return: @Model.Car.Branch.BranchName.</p>
+                        <button type="submit" class="btn-style-three">Check dates and price</button>
+                    </form>
+                    @if (Model.QuoteError != null)
+                    {
+                        <div class="alert alert-warning mt-3" role="alert">@Model.QuoteError</div>
+                    }
+                </div>
+                @if (Model.Quote != null)
+                {
+                    <div class="booking-panel">
+                        <h2>Contact and driver's licence</h2>
+                        <p class="booking-hint">Upload a clear front image. The name, birth date, issue date and licence class are read automatically with local OCR. Do not type identity fields manually.</p>
+                        <form asp-area="" asp-controller="Booking" asp-action="ReadDocument" method="post" enctype="multipart/form-data" id="bookingOcrForm">
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                            <input asp-for="CarId" type="hidden" />
+                            <input type="hidden" name="PickupDate" value="@Model.Quote.PickupDate.ToString("yyyy-MM-dd")" />
+                            <input type="hidden" name="ReturnDate" value="@Model.Quote.ReturnDate.ToString("yyyy-MM-dd")" />
+                            <div class="booking-row">
+                                <div><label asp-for="Email">Email address</label><input asp-for="Email" class="form-control" type="email" required maxlength="254" autocomplete="email" /><span asp-validation-for="Email"></span></div>
+                                <div><label asp-for="Phone">Phone (optional)</label><input asp-for="Phone" class="form-control" type="tel" maxlength="40" autocomplete="tel" /><span asp-validation-for="Phone"></span></div>
+                            </div>
+                            <div class="mt-4">
+                                <label asp-for="LicenseImage">Driver's licence image (PNG or JPEG)</label>
+                                <input asp-for="LicenseImage" type="file" accept="image/png,image/jpeg" class="form-control" required />
+                                <span asp-validation-for="LicenseImage"></span>
+                                <p class="booking-hint">Maximum 5 MB. The image is processed locally and is not saved as a document. This portfolio demo should use a fictional sample, not a real identity document.</p>
+                            </div>
+                            <div class="booking-consent">
+                                <input asp-for="Consent" type="checkbox" required />
+                                <label asp-for="Consent">I agree to the image being processed to extract the five required fields for this reservation.</label>
+                            </div>
+                            <span asp-validation-for="Consent"></span>
+                            <button type="submit" class="btn-style-four" id="bookingOcrButton">Read document and review</button>
+                            <p id="bookingOcrProgress" class="booking-hint" role="status" hidden>Reading document. Please wait...</p>
+                        </form>
+                    </div>
+                }
+                <a asp-area="" asp-controller="Cars" asp-action="Details" asp-route-id="@Model.CarId" asp-route-pickupDate="@(Model.PickupDate?.ToString("yyyy-MM-dd"))" asp-route-returnDate="@(Model.ReturnDate?.ToString("yyyy-MM-dd"))" class="btn-style-three">Back to vehicle</a>
+            </div>
+            <div class="col-lg-5"><partial name="_Summary" model="@(new BookingSummaryViewModel(Model.Car, Model.Quote))" /></div>
+        </div>
+    </div>
+</section>
+<script src="~/js/carola-booking.js" asp-append-version="true" defer></script>

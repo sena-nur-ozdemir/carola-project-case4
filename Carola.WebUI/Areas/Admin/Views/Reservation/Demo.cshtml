@@ -1,0 +1,22 @@
+﻿@model DemoReservationViewModel
+@{
+    ViewData["Title"] = "Test Rezervasyonu";
+}
+<div class="page-header">
+    <div><h1 class="page-title">Test Rezervasyonu</h1><p class="page-subtitle">Yalnızca Development ortamında, yapay müşteri ile rezervasyon testi yapın.</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Listeye Dön</a>
+</div>
+<div class="alert alert-warning">Gerçek kimlik bilgisi kullanılmaz. Bu ekran kamuya açık booking formu değildir; OCR ve e-posta bir sonraki aşamada bağlanacaktır.</div>
+<form method="post" asp-action="Demo" class="card p-4" style="max-width:650px">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <label asp-for="CarId" class="form-label">Araç</label>
+    <select asp-for="CarId" asp-items="Model.Cars" class="form-select mb-2"><option value="0">Araç seçiniz</option></select>
+    <span asp-validation-for="CarId" class="text-danger"></span>
+    <label asp-for="PickupDate" class="form-label mt-2">Alış tarihi</label>
+    <input asp-for="PickupDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+    <span asp-validation-for="PickupDate" class="text-danger"></span>
+    <label asp-for="ReturnDate" class="form-label mt-2">İade tarihi</label>
+    <input asp-for="ReturnDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required />
+    <span asp-validation-for="ReturnDate" class="text-danger"></span>
+    <button type="submit" class="btn-accent mt-3">Test Rezervasyonu Oluştur</button>
+</form>

@@ -1,0 +1,93 @@
+﻿@model SliderFormViewModel
+@using Carola.WebUI.Models
+@{
+    bool isEdit = Model.SliderId > 0;
+    string formAction = isEdit ? "Edit" : "Create";
+    int? routeId = isEdit ? Model.SliderId : null;
+    ViewData["Title"] = isEdit ? "Slider Düzenle" : "Yeni Slider Ekle";
+    var designs = new[] {
+        (Name: "Luxury · Sedan", Url: "/carola-demo/hero/luxury.webp"),
+        (Name: "City · Sedan", Url: "/carola-demo/hero/city.webp"),
+        (Name: "Adventure · SUV", Url: "/carola-demo/hero/adventure.webp")
+    };
+}
+<div class="slider-studio">
+    <div class="page-header studio-header">
+        <div><h1 class="page-title">@ViewData["Title"]</h1><p class="page-subtitle">İçeriği düzenleyin ve yayınlanmadan önce nasıl görüneceğini kontrol edin.</p></div>
+        <a class="btn-outline" asp-area="Admin" asp-controller="Slider" asp-action="Index"><i class="bi bi-arrow-left"></i> Listeye dön</a>
+    </div>
+    <div class="studio-editor">
+        <div class="studio-editor-panel">
+            <form asp-area="Admin" asp-controller="Slider" asp-action="@formAction" asp-route-id="@routeId" method="post" data-slider-editor>
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <h2>Slider içeriği</h2>
+                <div class="row g-3">
+                    <div class="col-md-9">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" maxlength="150" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="DisplayOrder" class="form-label"></label>
+                        <input asp-for="DisplayOrder" class="form-control" min="0" />
+                        <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="ImageUrl" class="form-label"></label>
+                        <input asp-for="ImageUrl" class="form-control" placeholder="/carola-demo/hero/luxury.webp" />
+                        <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                        <small class="studio-help">Yerel görsel yolu veya HTTPS bağlantısı. Önerilen oran 16:9.</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ButtonText" class="form-label"></label>
+                        <input asp-for="ButtonText" class="form-control" placeholder="Explore Cars" />
+                        <span asp-validation-for="ButtonText" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ButtonUrl" class="form-label"></label>
+                        <input asp-for="ButtonUrl" class="form-control" placeholder="/Cars" />
+                        <span asp-validation-for="ButtonUrl" class="text-danger"></span>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Yayında (aktif)</label></div>
+                    </div>
+                </div>
+                <div class="studio-actions mt-4">
+                    <button type="submit" class="btn-accent"><i class="bi bi-check-lg"></i> Kaydet</button>
+                    <a class="btn-outline" asp-area="Admin" asp-controller="Slider" asp-action="Index">İptal</a>
+                </div>
+            </form>
+        </div>
+        <aside class="studio-preview-panel">
+            <div class="studio-section-heading"><h2>Canlı önizleme</h2><span data-preview-status>@(Model.IsActive ? "Yayında" : "Pasif")</span></div>
+            <div class="studio-slide studio-preview">
+                <img data-preview-image src="@PublicImage.Url(Model.ImageUrl)" alt="" hidden="@(PublicImage.Url(Model.ImageUrl) is null ? "hidden" : null)" />
+                <div class="studio-slide-shade"></div>
+                <div class="studio-slide-copy">
+                    <span>Carola · Car rental</span>
+                    <strong data-preview-title>@(string.IsNullOrWhiteSpace(Model.Title) ? "Slider başlığı" : Model.Title)</strong>
+                    <p data-preview-description>@Model.Description</p>
+                    <span class="studio-demo-cta" data-preview-button hidden="@(string.IsNullOrWhiteSpace(Model.ButtonText) || string.IsNullOrWhiteSpace(Model.ButtonUrl) ? "hidden" : null)"><span data-preview-button-text>@Model.ButtonText</span> <i class="bi bi-arrow-right"></i></span>
+                </div>
+            </div>
+            <p class="studio-help">Önizleme yaklaşık masaüstü görünümüdür; kaydedilmeden ana sayfayı değiştirmez.</p>
+            <h2 class="studio-library-heading">Hazır portföy görselleri</h2>
+            <div class="studio-gallery">
+                @foreach (var design in designs)
+                {
+                    <button type="button" data-pick-image="@design.Url" aria-pressed="@(Model.ImageUrl == design.Url ? "true" : "false")">
+                        <img src="@design.Url" alt="" loading="lazy" /><span>@design.Name</span>
+                    </button>
+                }
+            </div>
+        </aside>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/admin/js/slider-studio.js" asp-append-version="true"></script>
+}

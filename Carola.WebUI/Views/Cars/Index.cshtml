@@ -1,0 +1,96 @@
+﻿@model CarCatalogViewModel
+@{
+    ViewData["Title"] = "Car Fleet";
+    Layout = "~/Views/Shared/_CarolaLayout.cshtml";
+    var f = Model.Filter;
+    var r = Model.Result;
+    ViewData["PickupDate"] = f.PickupDate?.ToString("yyyy-MM-dd");
+    ViewData["ReturnDate"] = f.ReturnDate?.ToString("yyyy-MM-dd");
+}
+<section class="car-listing-section pt_120 pb_90 carola-catalog">
+    <div class="container">
+        <div class="section-title mb_60"><span class="sub-title">Our Fleet</span><h1 class="title">Find your rental car</h1></div>
+        @if (TempData["BookingError"] is string bookingError)
+        {
+            <div class="alert alert-warning" role="alert">@bookingError</div>
+        }
+        <div class="row">
+            <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12">
+                <div class="product-sidebar mr_30">
+                    <form asp-area="" asp-controller="Cars" asp-action="Index" method="get" class="carola-filter">
+                        <div class="sidebar-select-car-widget">
+                            <h3 class="sidebar-widget-title">Select Car</h3>
+                            <label for="brandId">Brand</label><select class="form-select" id="brandId" name="brandId">
+                                <option value="">All brands</option>
+                                @foreach (var item in Model.Brands)
+                                {
+                                    <option value="@item.BrandId" selected="@(f.BrandId == item.BrandId)">@item.BrandName</option>
+                                }
+                            </select>
+                            <label for="categoryId">Category</label><select class="form-select" id="categoryId" name="categoryId">
+                                <option value="">All categories</option>
+                                @foreach (var item in Model.Categories)
+                                {
+                                    <option value="@item.CategoryId" selected="@(f.CategoryId == item.CategoryId)">@item.CategoryName</option>
+                                }
+                            </select>
+                            <label for="branchId">Pickup branch</label><select class="form-select" id="branchId" name="branchId">
+                                <option value="">All branches</option>
+                                @foreach (var item in Model.Branches)
+                                {
+                                    <option value="@item.BranchId" selected="@(f.BranchId == item.BranchId)">@item.Location.City - @item.BranchName</option>
+                                }
+                            </select>
+                            <label for="seats">Minimum seats</label><input class="form-control" id="seats" name="seats" type="number" min="1" value="@f.Seats" />
+                            <label for="pickupDate">Pickup date</label><input class="form-control" id="pickupDate" name="pickupDate" type="date" value="@(f.PickupDate?.ToString("yyyy-MM-dd"))" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            <label for="returnDate">Return date</label><input class="form-control" id="returnDate" name="returnDate" type="date" value="@(f.ReturnDate?.ToString("yyyy-MM-dd"))" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="sidebar-filter-widget">
+                            <details open>
+                                <summary class="sidebar-widget-title">Filter by daily price (₺)</summary>
+                                <div class="row g-2">
+                                    <div class="col-6"><label for="minPrice">Min</label><input class="form-control" id="minPrice" name="minPrice" type="number" min="0" step="0.01" value="@(f.MinPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture))" /></div>
+                                    <div class="col-6"><label for="maxPrice">Max</label><input class="form-control" id="maxPrice" name="maxPrice" type="number" min="0" step="0.01" value="@(f.MaxPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture))" /></div>
+                                </div>
+                            </details>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap"><button type="submit" class="btn-style-four">Apply filters</button><a asp-area="" asp-controller="Cars" asp-action="Index" class="btn-style-three">Clear</a></div>
+                    </form>
+                </div>
+            </div>
+            <div class="col-xl-8 col-lg-8 col-md-12 col-sm-12">
+                @if (Model.Error != null)
+                {
+                    <div class="alert alert-danger" role="alert">@Model.Error</div>
+                }
+                else
+                {
+                    <p class="mb-3">@r.TotalCount @(r.TotalCount == 1 ? "vehicle" : "vehicles") found</p>
+                    @if (r.TotalCount == 0)
+                    {
+                        <p>No vehicles match your search. Try other filters.</p>
+                    }
+                    <div class="row">
+                        @foreach (var item in r.Cars)
+                        {
+                            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12"><partial name="_PublicCarCard" model="item" /></div>
+                        }
+                    </div>
+                    @if (r.TotalPages > 1)
+                    {
+                        <nav class="carola-pagination" aria-label="Car listing pages">
+                            @for (int i = Math.Max(1, r.Page - 2); i <= Math.Min(r.TotalPages, r.Page + 2); i++)
+                            {
+                                <a class="@(i == r.Page ? "selected" : "")" asp-area="" asp-controller="Cars" asp-action="Index" asp-route-page="@i"
+                                   asp-route-brandId="@f.BrandId" asp-route-categoryId="@f.CategoryId" asp-route-branchId="@f.BranchId"
+                                   asp-route-seats="@f.Seats" asp-route-minPrice="@(f.MinPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture))" asp-route-maxPrice="@(f.MaxPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                                   asp-route-pickupDate="@(f.PickupDate?.ToString("yyyy-MM-dd"))" asp-route-returnDate="@(f.ReturnDate?.ToString("yyyy-MM-dd"))"
+                                   aria-current="@(i == r.Page ? "page" : null)">@i</a>
+                            }
+                        </nav>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</section>

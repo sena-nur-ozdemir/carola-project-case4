@@ -1,0 +1,26 @@
+﻿@model List<Carola.EntityLayer.Entities.Brand>
+@if (Model.Count > 0)
+{
+    <section class="brand-section-2 home-three">
+        <div class="container-fulid">
+            <div class="brand-outer-box-2">
+                @foreach (var item in Model)
+                {
+                    <div class="single-brand-item-2">
+                        <a class="brand-image" asp-area="" asp-controller="Cars" asp-action="Index" asp-route-brandId="@item.BrandId">
+                            @if (PublicImage.Url(item.LogoUrl) is string logo)
+                            {
+                                <img src="@logo" alt="@item.BrandName" onerror="this.hidden=true; this.nextElementSibling.hidden=false" />
+                                <span hidden>@item.BrandName</span>
+         }
+                            else
+                            {
+                                <span>@item.BrandName</span>
+                            }
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}

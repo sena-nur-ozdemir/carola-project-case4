@@ -1,0 +1,138 @@
+﻿@model WhyChooseUsFormViewModel
+
+@{
+    bool isEdit = Model.WhyChooseUsId > 0;
+    string formAction = isEdit ? "Edit" : "Create";
+    int? routeId = isEdit ? Model.WhyChooseUsId : null;
+
+    ViewData["Title"] = isEdit
+        ? "İçerik Düzenle"
+        : "Yeni İçerik Ekle";
+}
+
+<div class="page-header">
+    <h1 class="page-title">@ViewData["Title"]</h1>
+
+    <a class="btn-outline"
+       asp-area="Admin"
+       asp-controller="WhyChooseUs"
+       asp-action="Index">
+        <i class="bi bi-arrow-left"></i> Listeye Dön
+    </a>
+</div>
+
+<div class="brand-panel">
+
+    <form asp-area="Admin"
+          asp-controller="WhyChooseUs"
+          asp-action="@formAction"
+          asp-route-id="@routeId"
+          method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger">
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-9">
+                <label asp-for="Title"
+                       class="form-label"></label>
+
+                <input asp-for="Title"
+                       class="form-control"
+                       maxlength="150"
+                       placeholder="Best Price Guarantee" />
+
+                <span asp-validation-for="Title"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="DisplayOrder"
+                       class="form-label"></label>
+
+                <input asp-for="DisplayOrder"
+                       class="form-control"
+                       min="0" />
+
+                <span asp-validation-for="DisplayOrder"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description"
+                       class="form-label"></label>
+
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="4"></textarea>
+
+                <span asp-validation-for="Description"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="IconClass"
+                       class="form-label"></label>
+
+                <input asp-for="IconClass"
+                       class="form-control"
+                       placeholder="bi bi-wallet2" />
+
+                <div class="form-text">
+                    Örnek: bi bi-headset
+                </div>
+
+                <span asp-validation-for="IconClass"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ImageUrl"
+                       class="form-label"></label>
+
+                <input asp-for="ImageUrl"
+                       class="form-control"
+                       placeholder="//carola/assets/images/example.png" />
+
+                <div class="form-text">
+                    Görsel kullanılmayacaksa boş bırakabilirsiniz.
+                </div>
+
+                <span asp-validation-for="ImageUrl"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <div class="form-check">
+
+                    <input asp-for="IsActive"
+                           class="form-check-input" />
+
+                    <label asp-for="IsActive"
+                           class="form-check-label"></label>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+
+            <button type="submit" class="btn-accent">
+                <i class="bi bi-check-lg"></i> Kaydet
+            </button>
+
+            <a class="btn-outline"
+               asp-area="Admin"
+               asp-controller="WhyChooseUs"
+               asp-action="Index">
+                İptal
+            </a>
+
+        </div>
+
+    </form>
+
+</div>

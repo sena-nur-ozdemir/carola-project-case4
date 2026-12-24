@@ -1,0 +1,43 @@
+# Visual Studio and .NET build output
+.vs/
+[Bb]in/
+[Oo]bj/
+[Tt]est[Rr]esults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.nupkg
+*.snupkg
+*.binlog
+
+# Local configuration. Copy appsettings.example.json to Carola.WebUI/appsettings.json.
+/Carola.WebUI/appsettings*.json
+secrets.json
+*.secrets.json
+.env
+.env.*
+!.env.example
+*.pubxml
+*.publishsettings
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Databases, backups and local exports
+*.mdf
+*.ndf
+*.ldf
+*.bak
+*.trn
+*.zip
+*.7z
+[Bb]ackups/
+
+# Logs, email previews and document uploads
+*.log
+[Ll]ogs/
+MailPreview/
+*.eml
+/Carola.WebUI/wwwroot/uploads/

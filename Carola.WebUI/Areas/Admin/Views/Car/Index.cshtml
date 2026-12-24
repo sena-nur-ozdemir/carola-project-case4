@@ -1,0 +1,228 @@
+﻿@model List<Car>
+
+@{
+    ViewData["Title"] = "Araç Yönetimi";
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Araç Yönetimi</h1>
+        <p class="page-subtitle">
+            Filonuzdaki araçları görüntüleyin ve yönetin.
+        </p>
+    </div>
+
+    <a class="btn-accent"
+       asp-area="Admin"
+       asp-controller="Car"
+       asp-action="Create">
+        <i class="bi bi-plus-lg"></i> Yeni Araç Ekle
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="row stats-row g-3">
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon yellow">
+                <i class="bi bi-car-front"></i>
+            </div>
+            <div>
+                <div class="stat-value">@Model.Count</div>
+                <div class="stat-label">Toplam Araç</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div>
+                <div class="stat-value">
+                    @Model.Count(x => x.IsActive && !x.IsUnderMaintenance)
+                </div>
+                <div class="stat-label">Aktif ve Bakımda Olmayan</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="bi bi-tools"></i>
+            </div>
+            <div>
+                <div class="stat-value">
+                    @Model.Count(x => x.IsActive && x.IsUnderMaintenance)
+                </div>
+                <div class="stat-label">Bakımda</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon red">
+                <i class="bi bi-pause-circle"></i>
+            </div>
+            <div>
+                <div class="stat-value">
+                    @Model.Count(x => !x.IsActive)
+                </div>
+                <div class="stat-label">Pasif Araç</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="brand-empty">
+        Henüz araç kaydı bulunmuyor.
+        Yeni Araç Ekle butonu ile ilk aracınızı oluşturabilirsiniz.
+    </div>
+}
+else
+{
+    <div class="vehicles-grid">
+
+        @foreach (var car in Model)
+        {
+            <article class="vehicle-card">
+
+                <div class="card-img-wrap">
+
+                    @if (!string.IsNullOrWhiteSpace(car.ImageUrl))
+                    {
+                        <img src="@car.ImageUrl"
+                             alt="@car.Brand.BrandName @car.Model"
+                             loading="lazy"
+                             onerror="this.hidden=true; this.nextElementSibling.hidden=false;" />
+
+                        <div hidden class="text-center pt-5">
+                            <i class="bi bi-car-front fs-1"></i>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center pt-5">
+                            <i class="bi bi-car-front fs-1"></i>
+                        </div>
+                    }
+
+                <span class="status-badge @(car.IsActive && !car.IsUnderMaintenance ? "available" : "rented")">
+                    @(!car.IsActive ? "Pasif" :
+                                    car.IsUnderMaintenance ? "Bakımda" : "Aktif")
+            </span>
+
+                    <span class="category-tag">
+                        @car.Category.CategoryName
+                    </span>
+
+                    <div class="price-strip">
+                        <span class="price-amount">
+                            ₺@car.DailyPrice.ToString("N2", culture)
+                        </span>
+                        <span class="price-unit">/ gün</span>
+                    </div>
+
+                </div>
+
+                <div class="card-body-custom">
+
+                    <div class="car-brand">
+                        @car.Brand.BrandName
+                    </div>
+
+                    <h2 class="car-model">@car.Model</h2>
+
+                    <div class="car-year">
+                        @car.ModelYear · @car.PlateNumber
+                    </div>
+
+                    <div class="specs-row">
+
+                        <span class="spec-chip">
+                            <i class="bi bi-fuel-pump"></i>
+                            @car.FuelType
+                        </span>
+
+                        <span class="spec-chip">
+                            <i class="bi bi-gear"></i>
+                            @car.TransmissionType
+                        </span>
+
+                        <span class="spec-chip">
+                            <i class="bi bi-people"></i>
+                            @car.SeatCount kişi
+                        </span>
+
+                        <span class="spec-chip">
+                            <i class="bi bi-suitcase"></i>
+                            @car.LuggageCapacity L
+                        </span>
+
+                        <span class="spec-chip">
+                            <i class="bi bi-speedometer2"></i>
+                            @car.Mileage.ToString("N0", culture) km
+                        </span>
+
+                    </div>
+
+                    <div class="car-year mt-3">
+                        <i class="bi bi-geo-alt"></i>
+                        @car.Branch.Location.City - @car.Branch.BranchName
+                    </div>
+
+                </div>
+
+                <div class="card-actions">
+
+                    <a class="card-btn edit"
+                       asp-area="Admin"
+                       asp-controller="Car"
+                       asp-action="Edit"
+                       asp-route-id="@car.CarId">
+                        <i class="bi bi-pencil"></i> Düzenle
+                    </a>
+
+            @if (car.IsActive)
+                    {
+                        <form asp-area="Admin"
+                              asp-controller="Car"
+                              asp-action="Deactivate"
+                              asp-route-id="@car.CarId"
+                              method="post"
+                              onsubmit="return confirm('Bu aracı pasife almak istiyor musunuz?');">
+
+                            <button type="submit"
+                                    class="card-btn del"
+                                    title="Pasife al"
+                                    aria-label="Aracı pasife al">
+                                <i class="bi bi-pause-circle"></i>
+                            </button>
+
+                        </form>
+                    }
+
+                </div>
+
+            </article>
+        }
+
+    </div>
+}

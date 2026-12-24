@@ -1,0 +1,17 @@
+﻿@model int
+@{
+    Layout = "~/Views/Shared/_CarolaLayout.cshtml";
+    ViewData["Title"] = "Booking received";
+}
+<link rel="stylesheet" href="~/css/carola-booking.css" asp-append-version="true" />
+<section class="carola-booking">
+    <div class="container">
+        <div class="booking-panel booking-success">
+            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+            <h1 class="my-3">Booking request received</h1>
+            <p>Reference: <strong>#@Model</strong></p>
+            <p class="my-3">Your request is awaiting approval. No payment has been collected.</p>
+            <a asp-area="" asp-controller="Cars" asp-action="Index" class="btn-style-four">Back to car fleet</a>
+        </div>
+    </div>
+</section>

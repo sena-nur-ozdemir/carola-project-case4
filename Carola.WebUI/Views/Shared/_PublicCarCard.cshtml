@@ -1,0 +1,23 @@
+﻿@model Carola.EntityLayer.Entities.Car
+@{
+    var pickup = ViewData["PickupDate"] as string;
+    var dropoff = ViewData["ReturnDate"] as string;
+}
+<div class="single-featured-car-block style_two">
+    <div class="single-featured-car-image">
+        <a asp-area="" asp-controller="Cars" asp-action="Details" asp-route-id="@Model.CarId" asp-route-pickupDate="@pickup" asp-route-returnDate="@dropoff">
+            <partial name="_PublicImage" model='@(new PublicImageViewModel(Model.ImageUrl, Model.Brand.BrandName + " " + Model.Model))' />
+        </a>
+    </div>
+    <div class="single-featured-car-content">
+        <h5 class="single-featured-car-title"><a asp-area="" asp-controller="Cars" asp-action="Details" asp-route-id="@Model.CarId" asp-route-pickupDate="@pickup" asp-route-returnDate="@dropoff">@Model.Brand.BrandName @Model.Model</a></h5>
+        <div class="single-featured-car-rent-per-day-2"><span>₺@Model.DailyPrice.ToString("N2")</span> / Day</div>
+        <div class="border-divider"></div>
+        <div class="featured-car-info-outer">
+            <ul class="single-featured-car-info"><li><i class="icon-6"></i>@PublicImage.Fuel(Model.FuelType)</li><li><i class="icon-30"></i>@PublicImage.Transmission(Model.TransmissionType)</li></ul>
+            <ul class="single-featured-car-info"><li><i class="icon-28"></i>@Model.Mileage.ToString("N0") km</li><li><i class="icon-8"></i>@Model.SeatCount seats</li></ul>
+            <ul class="single-featured-car-info"><li><i class="fa-solid fa-suitcase"></i>@Model.LuggageCapacity L</li><li><i class="icon-7"></i>@Model.ModelYear</li></ul>
+        </div>
+        <div class="single-featured-car-book-btn"><a asp-area="" asp-controller="Cars" asp-action="Details" asp-route-id="@Model.CarId" asp-route-pickupDate="@pickup" asp-route-returnDate="@dropoff" class="btn-style-three">View details</a></div>
+    </div>
+</div>

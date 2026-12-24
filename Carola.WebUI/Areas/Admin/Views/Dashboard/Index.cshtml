@@ -1,0 +1,134 @@
+﻿@using Carola.EntityLayer.Enums
+@model Carola.EntityLayer.Models.DashboardSnapshot
+@{
+    ViewData["Title"] = "Dashboard";
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var invariant = System.Globalization.CultureInfo.InvariantCulture;
+    var statuses = new[]
+    {
+        (Label: "Onay bekliyor", Count: Model.Pending, Style: "pending", Status: ReservationStatus.Pending),
+        (Label: "Onaylandı", Count: Model.Approved, Style: "approved", Status: ReservationStatus.Approved),
+        (Label: "Tamamlandı", Count: Model.Completed, Style: "completed", Status: ReservationStatus.Completed),
+        (Label: "İptal edildi", Count: Model.Cancelled, Style: "cancelled", Status: ReservationStatus.Cancelled),
+        (Label: "Reddedildi", Count: Model.Rejected, Style: "rejected", Status: ReservationStatus.Rejected)
+    };
+}
+<div class="dashboard-page">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">Filo, rezervasyonlar ve teklif gönderimlerinin güncel durumu.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            @if (ViewData["DemoEnabled"] is true)
+            {
+                <form asp-action="AddDemoContent" method="post" onsubmit="return confirm('Eksik örnek filo verileri eklensin mi? Mevcut kayıtlar silinmez; yalnızca boş ve şablon görseller tamamlanır.');">
+                    <button class="btn btn-outline-light" type="submit"><i class="bi bi-database-add" aria-hidden="true"></i> Örnek verileri ekle</button>
+                </form>
+            }
+            <a class="btn-accent" asp-area="Admin" asp-controller="Car" asp-action="Create">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Araç ekle
+            </a>
+        </div>
+    </div>
+    @if (TempData["DashboardMessage"] is string message)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
+    @if (TempData["DashboardError"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+    <div class="dashboard-metrics">
+        <a asp-controller="Car" asp-action="Index" class="dashboard-metric">
+            <div class="dashboard-metric-top"><span>Toplam araç</span><i class="bi bi-car-front"></i></div>
+            <strong>@Model.TotalCars.ToString("N0", tr)</strong>
+            <span class="dashboard-muted">@Model.ListedCars yayında · @Model.MaintenanceCars bakımda</span>
+        </a>
+        <a asp-controller="Reservation" asp-action="Index" class="dashboard-metric">
+            <div class="dashboard-metric-top"><span>Rezervasyonlar</span><i class="bi bi-calendar-check"></i></div>
+            <strong>@Model.TotalReservations.ToString("N0", tr)</strong>
+            <span class="dashboard-muted">Tüm kayıtlar</span>
+        </a>
+        <a asp-controller="Reservation" asp-action="Index" asp-route-status="Pending" class="dashboard-metric dashboard-metric-accent">
+            <div class="dashboard-metric-top"><span>Onay bekleyen</span><i class="bi bi-hourglass-split"></i></div>
+            <strong>@Model.Pending.ToString("N0", tr)</strong>
+            <span class="dashboard-muted">İnceleme için aç</span>
+        </a>
+        <a asp-controller="Reservation" asp-action="Index" asp-route-status="Approved" class="dashboard-metric">
+            <div class="dashboard-metric-top"><span>Onaylı rezervasyon</span><i class="bi bi-check2-circle"></i></div>
+            <strong>@Model.Approved.ToString("N0", tr)</strong>
+            <span class="dashboard-muted">@Model.UpcomingPickups teslim alma · önümüzdeki 7 gün</span>
+        </a>
+    </div>
+    <div class="dashboard-panels">
+        <section class="dashboard-panel">
+            <div class="dashboard-panel-head">
+                <h2>Rezervasyon dağılımı</h2>
+                <span class="dashboard-muted">@Model.TotalReservations kayıt</span>
+            </div>
+            <div class="dashboard-status-list">
+                @foreach (var item in statuses)
+                {
+                    var percent = Model.TotalReservations == 0 ? 0d : 100d * item.Count / Model.TotalReservations;
+                    <a asp-controller="Reservation" asp-action="Index" asp-route-status="@item.Status" class="dashboard-status-row">
+                        <span>@item.Label</span>
+                        <span class="dashboard-bar" aria-hidden="true"><span class="@item.Style" style="width:@(percent.ToString("0.##", invariant))%"></span></span>
+                        <strong>@item.Count</strong>
+                    </a>
+                }
+            </div>
+        </section>
+        <section class="dashboard-panel">
+            <div class="dashboard-panel-head"><h2>Onaylanan rezervasyon tutarı</h2><i class="bi bi-currency-exchange dashboard-muted" aria-hidden="true"></i></div>
+            <div class="dashboard-total">@Model.ConfirmedBookingValue.ToString("C", tr)</div>
+            <p class="dashboard-muted">Onaylı ve tamamlanmış kayıtların toplam kiralama bedeli; tahsil edilmiş ödeme değildir.</p>
+            <div class="dashboard-small-grid">
+                <a asp-controller="Brand" asp-action="Index"><strong>@Model.ActiveBrands</strong><span>Aktif marka</span></a>
+                <a asp-controller="Branch" asp-action="Index"><strong>@Model.ActiveBranches</strong><span>Aktif şube</span></a>
+                <div><strong>@Model.CustomerRecords</strong><span>Müşteri kaydı</span></div>
+            </div>
+        </section>
+        <section class="dashboard-panel dashboard-mail">
+            <div class="dashboard-panel-head"><h2>Teklif e-postaları</h2><a asp-controller="Reservation" asp-action="Index">Rezervasyonlar <i class="bi bi-arrow-right"></i></a></div>
+            <div class="dashboard-small-grid">
+                <div><strong class="dashboard-green">@Model.OffersSent</strong><span>SMTP iletildi</span></div>
+                <div><strong>@Model.OffersPreviewed</strong><span>Yerel önizleme</span></div>
+                <div><strong class="dashboard-red">@Model.OffersFailed</strong><span>Başarısız</span></div>
+            </div>
+            <p class="dashboard-muted">SMTP iletildi durumu, posta sunucusunun kabulünü gösterir; gelen kutusuna teslim garantisi değildir.</p>
+        </section>
+    </div>
+    <section class="dashboard-panel dashboard-recent">
+        <div class="dashboard-panel-head">
+            <h2>Son rezervasyonlar</h2>
+            <a asp-controller="Reservation" asp-action="Index">Tümünü gör <i class="bi bi-arrow-right"></i></a>
+        </div>
+        @if (Model.Recent.Count == 0)
+        {
+            <p class="dashboard-muted mb-0">Henüz rezervasyon kaydı bulunmuyor.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-dark align-middle mb-0 dashboard-table">
+                    <thead><tr><th>No</th><th>Araç / Şube</th><th>Kiralama tarihleri</th><th>Tutar</th><th>Durum</th></tr></thead>
+                    <tbody>
+                        @foreach (var reservation in Model.Recent)
+                        {
+                            var status = statuses.FirstOrDefault(x => x.Status == reservation.Status);
+                            <tr>
+                                <td>#@reservation.Id</td>
+                                <td><strong>@reservation.Vehicle</strong><div class="dashboard-muted">@reservation.Branch</div></td>
+                                <td class="text-nowrap">@reservation.PickupDate.ToString("dd.MM.yyyy") – @reservation.ReturnDate.ToString("dd.MM.yyyy")</td>
+                                <td class="text-nowrap">@reservation.TotalPrice.ToString("C", tr)</td>
+                                <td><span class="dashboard-pill @status.Style">@status.Label</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+    <p class="dashboard-footnote">İstatistikler veritabanındaki test kayıtları dahil tüm kayıtları kapsar. Müşteri sayısı benzersiz kişileri değil, müşteri tablosundaki kayıtları gösterir.</p>
+</div>

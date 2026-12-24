@@ -1,0 +1,11 @@
+﻿@model Carola.WebUI.Models.PublicImageViewModel
+@{
+    var url = PublicImage.Url(Model.Url);
+}
+<div class="carola-media carola-media-@Model.Fit">
+    <span class="carola-media-fallback" aria-hidden="true"><i class="@Model.Icon"></i></span>
+    @if (url != null)
+    {
+        <img src="@url" alt="@Model.Alt" loading="lazy" onerror="this.hidden=true" />
+    }
+</div>

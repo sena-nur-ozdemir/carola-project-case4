@@ -1,0 +1,13 @@
+﻿@{
+    ViewData["Title"] = "Home";
+    Layout = "~/Views/Shared/_CarolaLayout.cshtml";
+}
+<div class="carola-home">
+    @await Component.InvokeAsync("Slider")
+    @await Component.InvokeAsync("HomeSearch")
+    @await Component.InvokeAsync("Category")
+    @await Component.InvokeAsync("WhyChooseUs")
+    @await Component.InvokeAsync("LatestCars")
+    @await Component.InvokeAsync("FeaturedBrands", new { compact = false })
+    @await Component.InvokeAsync("FeaturedBranches")
+</div>

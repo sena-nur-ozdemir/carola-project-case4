@@ -1,0 +1,109 @@
+﻿@model CategoryFormViewModel
+
+@{
+    bool isEdit = Model.CategoryId > 0;
+    string formAction = isEdit ? "Edit" : "Create";
+    int? routeId = isEdit ? Model.CategoryId : null;
+
+    ViewData["Title"] = isEdit
+        ? "Kategori Düzenle"
+        : "Yeni Kategori Ekle";
+}
+
+<div class="page-header">
+
+    <div>
+        <h1 class="page-title">@ViewData["Title"]</h1>
+
+        <p class="page-subtitle">
+            Araç kategorisi bilgilerini aşağıdaki formdan yönetin.
+        </p>
+    </div>
+
+    <a class="btn-outline"
+       asp-area="Admin"
+       asp-controller="Category"
+       asp-action="Index">
+
+        <i class="bi bi-arrow-left"></i> Listeye Dön
+
+    </a>
+
+</div>
+
+<div class="brand-panel">
+
+    <form asp-area="Admin"
+          asp-controller="Category"
+          asp-action="@formAction"
+          asp-route-id="@routeId"
+          method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger">
+        </div>
+
+        <div class="mb-3">
+
+            <label asp-for="CategoryName"
+                   class="form-label"></label>
+
+            <input asp-for="CategoryName"
+                   class="form-control"
+                   placeholder="Örn. SUV" />
+
+            <span asp-validation-for="CategoryName"
+                  class="text-danger"></span>
+
+        </div>
+
+        <div class="mb-3">
+
+            <label asp-for="ImageUrl"
+                   class="form-label"></label>
+
+            <input asp-for="ImageUrl"
+                   class="form-control"
+                   placeholder="//carola/assets/images/car-type/suv.png" />
+
+            <span asp-validation-for="ImageUrl"
+                  class="text-danger"></span>
+
+        </div>
+
+        @if (isEdit)
+        {
+            <div class="form-check mb-3">
+
+                <input asp-for="IsActive"
+                       class="form-check-input" />
+
+                <label asp-for="IsActive"
+                       class="form-check-label"></label>
+
+            </div>
+        }
+
+        <div class="d-flex gap-2 mt-4">
+
+            <button type="submit"
+                    class="btn-accent">
+
+                <i class="bi bi-check-lg"></i> Kaydet
+
+            </button>
+
+            <a class="btn-outline"
+               asp-area="Admin"
+               asp-controller="Category"
+               asp-action="Index">
+
+                İptal
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>

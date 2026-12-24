@@ -1,0 +1,36 @@
+﻿@model Carola.EntityLayer.Entities.Car
+@{
+    ViewData["Title"] = Model.Brand.BrandName + " " + Model.Model;
+    Layout = "~/Views/Shared/_CarolaLayout.cshtml";
+    var pickup = ViewData["PickupDate"] as string;
+    var dropoff = ViewData["ReturnDate"] as string;
+}
+<section class="car-listing-section pt_120 pb_90">
+    <div class="container">
+        <a asp-controller="Cars" asp-action="Index" asp-route-pickupDate="@pickup" asp-route-returnDate="@dropoff" class="btn-style-three">Back to fleet</a>
+        <div class="row mt-4">
+            <div class="col-lg-7"><div class="single-featured-car-image"><partial name="_PublicImage" model='@(new PublicImageViewModel(Model.ImageUrl, Model.Brand.BrandName + " " + Model.Model))' /></div></div>
+            <div class="col-lg-5">
+                <div class="section-title"><span class="sub-title">@Model.Category.CategoryName</span><h1 class="title">@ViewData["Title"]</h1></div>
+                <h3 class="my-3">₺@Model.DailyPrice.ToString("N2") / Day</h3>
+                <dl class="carola-details">
+                    <dt>Model year</dt>
+                    <dd>@Model.ModelYear</dd>
+                    <dt>Fuel</dt>
+                    <dd>@PublicImage.Fuel(Model.FuelType)</dd>
+                    <dt>Transmission</dt>
+                    <dd>@PublicImage.Transmission(Model.TransmissionType)</dd>
+                    <dt>Seats</dt>
+                    <dd>@Model.SeatCount</dd>
+                    <dt>Luggage</dt>
+                    <dd>@Model.LuggageCapacity L</dd>
+                    <dt>Mileage</dt>
+                    <dd>@Model.Mileage.ToString("N0") km</dd>
+                    <dt>Pickup branch</dt>
+                    <dd>@Model.Branch.BranchName, @Model.Branch.Location.City</dd>
+                </dl>
+                <a asp-area="" asp-controller="Booking" asp-action="Index" asp-route-carId="@Model.CarId" asp-route-pickupDate="@pickup" asp-route-returnDate="@dropoff" class="btn-style-four">Book this car</a>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,190 @@
+﻿@model BranchFormViewModel
+
+@{
+    bool isEdit = Model.BranchId > 0;
+    string formAction = isEdit ? "Edit" : "Create";
+    int? routeId = isEdit ? Model.BranchId : null;
+
+    ViewData["Title"] = isEdit
+        ? "Şube Düzenle"
+        : "Yeni Şube Ekle";
+}
+
+<div class="page-header">
+
+    <div>
+        <h1 class="page-title">@ViewData["Title"]</h1>
+        <p class="page-subtitle">
+            Şube ve hizmet lokasyonu bilgilerini yönetin.
+        </p>
+    </div>
+
+    <a class="btn-outline"
+       asp-area="Admin"
+       asp-controller="Branch"
+       asp-action="Index">
+
+        <i class="bi bi-arrow-left"></i> Listeye Dön
+
+    </a>
+
+</div>
+
+<div class="brand-panel">
+
+    <form asp-area="Admin"
+          asp-controller="Branch"
+          asp-action="@formAction"
+          asp-route-id="@routeId"
+          method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3">
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <label asp-for="BranchName"
+                       class="form-label"></label>
+
+                <input asp-for="BranchName"
+                       class="form-control"
+                       placeholder="Örn. Kadıköy Merkez Şubesi" />
+
+                <span asp-validation-for="BranchName"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label asp-for="LocationId"
+                       class="form-label"></label>
+
+                <select asp-for="LocationId"
+                        asp-items="Model.Locations"
+                        class="form-select">
+
+                    <option value="">Lokasyon seçiniz</option>
+
+                </select>
+
+                <span asp-validation-for="LocationId"
+                      class="text-danger"></span>
+
+                @if (Model.Locations.Count == 0)
+                {
+                    <small class="text-warning">
+                        Önce aktif bir lokasyon oluşturmalısınız.
+                    </small>
+                }
+
+            </div>
+
+            <div class="col-12">
+
+                <label asp-for="Address"
+                       class="form-label"></label>
+
+                <textarea asp-for="Address"
+                          class="form-control"
+                          rows="3"
+                          placeholder="Şubenin açık adresi">
+                </textarea>
+
+                <span asp-validation-for="Address"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label asp-for="Phone"
+                       class="form-label"></label>
+
+                <input asp-for="Phone"
+                       class="form-control"
+                       type="tel"
+                       placeholder="Telefon numarası" />
+
+                <span asp-validation-for="Phone"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label asp-for="ImageUrl"
+                       class="form-label"></label>
+
+                <input asp-for="ImageUrl"
+                       class="form-control"
+                       placeholder="Görsel adresi" />
+
+                <span asp-validation-for="ImageUrl"
+                      class="text-danger"></span>
+
+            </div>
+
+        </div>
+
+        <hr class="my-4" />
+
+        <div class="form-check mb-3">
+
+            <input asp-for="IsAirportBranch"
+                   class="form-check-input" />
+
+            <label asp-for="IsAirportBranch"
+                   class="form-check-label"></label>
+
+        </div>
+
+        <div class="form-check mb-3">
+
+            <input asp-for="IsFeatured"
+                   class="form-check-input" />
+
+            <label asp-for="IsFeatured"
+                   class="form-check-label"></label>
+
+        </div>
+
+        @if (isEdit)
+        {
+            <div class="form-check mb-3">
+
+                <input asp-for="IsActive"
+                       class="form-check-input" />
+
+                <label asp-for="IsActive"
+                       class="form-check-label"></label>
+
+            </div>
+        }
+
+        <div class="d-flex gap-2 mt-4">
+
+            <button type="submit"
+                    class="btn-accent">
+
+                <i class="bi bi-check-lg"></i> Kaydet
+
+            </button>
+
+            <a class="btn-outline"
+               asp-area="Admin"
+               asp-controller="Branch"
+               asp-action="Index">
+
+                İptal
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>

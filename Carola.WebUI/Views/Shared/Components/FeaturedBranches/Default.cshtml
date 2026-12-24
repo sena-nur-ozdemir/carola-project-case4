@@ -1,0 +1,27 @@
+﻿@model List<Carola.EntityLayer.Entities.Branch>
+<section class="services-section pt_120 pb_90" id="branches">
+    <div class="container">
+        <div class="section-title centred mb_60"><span class="sub-title">Service Area</span><h2 class="title">Top Places We Serve</h2></div>
+        @if (Model.Count == 0)
+        {
+            <p class="text-center">No featured branches yet.</p>
+        }
+        <div class="row g-4 carola-branch-grid">
+            @foreach (var item in Model)
+            {
+                <div class="col-lg-4 col-md-6 col-sm-12">
+                    <div class="services-block-one">
+                        <h6 class="service-title"><a asp-area="" asp-controller="Cars" asp-action="Index" asp-route-branchId="@item.BranchId">@item.BranchName, @item.Location.City</a></h6>
+                        <a class="services-iamge d-block" asp-area="" asp-controller="Cars" asp-action="Index" asp-route-branchId="@item.BranchId" aria-label="View cars in @item.BranchName">
+                            <partial name="_PublicImage" model='@(new PublicImageViewModel(item.ImageUrl, item.BranchName, "fa-solid fa-location-dot"))' />
+                        </a>
+                        @if (item.ImageUrl?.StartsWith("/carola-demo/branches/", StringComparison.OrdinalIgnoreCase) == true)
+                        {
+                            <span class="branch-photo-note">Illustrative photo</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

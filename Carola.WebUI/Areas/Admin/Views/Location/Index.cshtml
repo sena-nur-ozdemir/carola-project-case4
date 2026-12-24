@@ -1,0 +1,181 @@
+﻿@model List<Location>
+
+@{
+    ViewData["Title"] = "Lokasyon Yönetimi";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Lokasyon Yönetimi</h1>
+        <p class="page-subtitle">
+            Hizmet verdiğiniz şehir ve bölgeleri yönetin.
+        </p>
+    </div>
+
+    <a class="btn-accent"
+       asp-area="Admin"
+       asp-controller="Location"
+       asp-action="Create">
+        <i class="bi bi-plus-lg"></i> Yeni Lokasyon Ekle
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="row stats-row g-3">
+
+    <div class="col-12 col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon yellow">
+                <i class="bi bi-geo-alt"></i>
+            </div>
+            <div>
+                <div class="stat-value">@Model.Count</div>
+                <div class="stat-label">Toplam Lokasyon</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div>
+                <div class="stat-value">
+                    @Model.Count(x => x.IsActive)
+                </div>
+                <div class="stat-label">Aktif Lokasyon</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon red">
+                <i class="bi bi-pause-circle"></i>
+            </div>
+            <div>
+                <div class="stat-value">
+                    @Model.Count(x => !x.IsActive)
+                </div>
+                <div class="stat-label">Pasif Lokasyon</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="admin-table-panel">
+
+    <div class="admin-table-heading">
+        <h2>Lokasyon Listesi</h2>
+        <span>@Model.Count kayıt</span>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="brand-empty">
+            Henüz lokasyon kaydı bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="admin-data-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Lokasyon</th>
+                        <th>Şehir</th>
+                        <th>Durum</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var location in Model)
+                    {
+                        <tr>
+                            <td>#@location.LocationId</td>
+
+                            <td>
+                                <div class="location-name-cell">
+                                    <div class="location-table-icon">
+                                        <i class="bi bi-geo-alt-fill"></i>
+                                    </div>
+                                    <strong>
+                                        @location.LocationName
+                                    </strong>
+                                </div>
+                            </td>
+
+                            <td>@location.City</td>
+
+                            <td>
+                                <span class="table-status @(location.IsActive ? "status-active" : "status-inactive")">
+
+                                    <i class="bi @(location.IsActive ? "bi-check-circle" : "bi-pause-circle")"></i>
+
+                                    @(location.IsActive ? "Aktif" : "Pasif")
+
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="d-flex justify-content-end gap-2">
+
+                                    <a class="card-btn edit"
+                                       asp-area="Admin"
+                                       asp-controller="Location"
+                                       asp-action="Edit"
+                                       asp-route-id="@location.LocationId">
+
+                                        <i class="bi bi-pencil"></i>
+                                        Düzenle
+
+                                    </a>
+
+                                    @if (location.IsActive)
+                                    {
+                                        <form asp-area="Admin"
+                                              asp-controller="Location"
+                                              asp-action="Deactivate"
+                                              asp-route-id="@location.LocationId"
+                                              method="post"
+                                              onsubmit="return confirm('Bu lokasyonu pasife almak istiyor musunuz?');">
+
+                                            <button type="submit"
+                                                    class="card-btn del"
+                                                    title="Pasife al"
+                                                    aria-label="Lokasyonu pasife al">
+
+                                                <i class="bi bi-pause-circle"></i>
+
+                                            </button>
+                                        </form>
+                                    }
+
+                                </div>
+                            </td>
+
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</div>

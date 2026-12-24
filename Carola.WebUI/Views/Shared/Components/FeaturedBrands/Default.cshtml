@@ -1,0 +1,22 @@
+﻿@model List<Carola.EntityLayer.Entities.Brand>
+<section class="brand-section pt_120 pb_120" id="brands">
+    <div class="container">
+        <div class="section-title-box">
+            <div class="section-title"><span class="sub-title">Brands</span><h2 class="title">Explore Car Brands</h2></div>
+            <div class="show-all-btn"><a asp-area="" asp-controller="Cars" asp-action="Index" class="btn-style-three">Explore Cars</a></div>
+        </div>
+        @if (Model.Count == 0)
+        {
+            <p>No featured brands yet.</p>
+        }
+        <div class="brand-outer-box">
+            @foreach (var item in Model)
+            {
+                <a class="single-brand-item" asp-area="" asp-controller="Cars" asp-action="Index" asp-route-brandId="@item.BrandId">
+                    <div class="brand-image"><partial name="_PublicImage" model='@(new PublicImageViewModel(item.LogoUrl, item.BrandName, "fa-solid fa-car", "contain"))' /></div>
+                    <div class="brand-title">@item.BrandName</div>
+                </a>
+            }
+        </div>
+    </div>
+</section>

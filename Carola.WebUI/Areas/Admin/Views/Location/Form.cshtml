@@ -1,0 +1,107 @@
+﻿@model LocationFormViewModel
+
+@{
+    bool isEdit = Model.LocationId > 0;
+    string formAction = isEdit ? "Edit" : "Create";
+    int? routeId = isEdit ? Model.LocationId : null;
+
+    ViewData["Title"] = isEdit
+        ? "Lokasyon Düzenle"
+        : "Yeni Lokasyon Ekle";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@ViewData["Title"]</h1>
+
+        <p class="page-subtitle">
+            Hizmet verilen bölge bilgilerini yönetin.
+        </p>
+    </div>
+
+    <a class="btn-outline"
+       asp-area="Admin"
+       asp-controller="Location"
+       asp-action="Index">
+
+        <i class="bi bi-arrow-left"></i> Listeye Dön
+
+    </a>
+</div>
+
+<div class="brand-panel">
+
+    <form asp-area="Admin"
+          asp-controller="Location"
+          asp-action="@formAction"
+          asp-route-id="@routeId"
+          method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3">
+        </div>
+
+        <div class="mb-3">
+
+            <label asp-for="City"
+                   class="form-label"></label>
+
+            <input asp-for="City"
+                   class="form-control"
+                   placeholder="Örn. İstanbul" />
+
+            <span asp-validation-for="City"
+                  class="text-danger"></span>
+
+        </div>
+
+        <div class="mb-3">
+
+            <label asp-for="LocationName"
+                   class="form-label"></label>
+
+            <input asp-for="LocationName"
+                   class="form-control"
+                   placeholder="Örn. Kadıköy" />
+
+            <span asp-validation-for="LocationName"
+                  class="text-danger"></span>
+
+        </div>
+
+        @if (isEdit)
+        {
+            <div class="form-check mb-3">
+
+                <input asp-for="IsActive"
+                       class="form-check-input" />
+
+                <label asp-for="IsActive"
+                       class="form-check-label"></label>
+
+            </div>
+        }
+
+        <div class="d-flex gap-2 mt-4">
+
+            <button type="submit"
+                    class="btn-accent">
+
+                <i class="bi bi-check-lg"></i> Kaydet
+
+            </button>
+
+            <a class="btn-outline"
+               asp-area="Admin"
+               asp-controller="Location"
+               asp-action="Index">
+
+                İptal
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>

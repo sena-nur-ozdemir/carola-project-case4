@@ -1,0 +1,147 @@
+﻿.carola-booking {
+    background: #f7f7f7;
+    padding: 76px 0 90px;
+}
+
+    .carola-booking h1 {
+        font-size: clamp(30px,4vw,50px);
+    }
+
+    .carola-booking h2 {
+        font-size: 24px;
+        margin-bottom: 18px;
+    }
+
+    .carola-booking .booking-panel {
+        background: white;
+        border: 1px solid #e9e9e9;
+        border-radius: 10px;
+        padding: 26px;
+        margin-bottom: 24px;
+    }
+
+        .carola-booking .booking-panel label {
+            display: block;
+            margin: 0 0 6px;
+            font-weight: 600;
+            color: #252525;
+        }
+
+        .carola-booking .booking-panel .form-control {
+            height: 46px;
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 10px 12px;
+            background: #fff;
+            color: #181818;
+        }
+
+        .carola-booking .booking-panel input[type=file] {
+            height: auto;
+            line-height: 1.4;
+            background: #f7f7f7;
+        }
+
+    .carola-booking input[readonly] {
+        background: #f3f4f5 !important;
+    }
+
+    .carola-booking .booking-row {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 16px;
+    }
+
+    .carola-booking .booking-consent {
+        display: flex;
+        gap: 10px;
+        align-items: start;
+        margin: 16px 0;
+    }
+
+        .carola-booking .booking-consent input {
+            appearance: auto;
+            width: 18px;
+            height: 18px;
+            flex: 0 0 auto;
+            margin-top: 4px;
+        }
+
+        .carola-booking .booking-consent label {
+            font-weight: 400;
+        }
+
+    .carola-booking .field-validation-error, .carola-booking .validation-summary-errors {
+        color: #b91c2c;
+        font-size: 14px;
+    }
+
+    .carola-booking .validation-summary-valid {
+        display: none;
+    }
+
+    .carola-booking .booking-summary {
+        position: sticky;
+        top: 96px;
+    }
+
+    .carola-booking .summary-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: baseline;
+        padding: 11px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+        .carola-booking .summary-line.total {
+            color: #ff2c3b;
+            font-weight: 700;
+            font-size: 20px;
+            border-bottom: 0;
+        }
+
+    .carola-booking .booking-hint {
+        font-size: 14px;
+        color: #676767;
+        margin: 8px 0 12px;
+    }
+
+    .carola-booking .booking-summary h3 {
+        margin: 14px 0;
+        font-size: 23px;
+    }
+
+    .carola-booking .booking-panel .btn-style-four {
+        border: none;
+    }
+
+    .carola-booking .booking-success {
+        max-width: 680px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+        .carola-booking .booking-success i {
+            color: #159957;
+            font-size: 56px;
+        }
+
+@media(max-width:767px) {
+    .carola-booking {
+        padding: 50px 0;
+    }
+
+        .carola-booking .booking-row {
+            grid-template-columns: 1fr;
+        }
+
+        .carola-booking .booking-panel {
+            padding: 18px;
+        }
+
+        .carola-booking .booking-summary {
+            position: static;
+        }
+}

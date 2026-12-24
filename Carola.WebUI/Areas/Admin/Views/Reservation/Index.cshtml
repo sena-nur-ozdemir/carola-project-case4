@@ -1,0 +1,180 @@
+﻿@using Carola.EntityLayer.Enums
+@model ReservationIndexViewModel
+@{
+    ViewData["Title"] = "Rezervasyon Yönetimi";
+    var result = Model.Result;
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    string StatusLabel(ReservationStatus s) => s switch
+    {
+        ReservationStatus.Pending => "Onay Bekleniyor",
+        ReservationStatus.Approved => "Onaylandı",
+        ReservationStatus.Rejected => "Reddedildi",
+        ReservationStatus.Cancelled => "İptal Edildi",
+        ReservationStatus.Completed => "Tamamlandı",
+        _ => s.ToString()
+    };
+    string OfferLabel(OfferEmailStatus s) => s switch
+    {
+        OfferEmailStatus.Pending => "Gönderim bekliyor",
+        OfferEmailStatus.Sending => "Gönderiliyor / kontrol gerekli",
+        OfferEmailStatus.Sent => "SMTP iletildi",
+        OfferEmailStatus.Previewed => "Yerel önizleme",
+        OfferEmailStatus.Failed => "Gönderim başarısız",
+        OfferEmailStatus.Skipped => "Test adresi — gönderilmedi",
+        _ => "Teklif yok"
+    };
+    string OfferClass(OfferEmailStatus s) => s switch
+    {
+        OfferEmailStatus.Sent => "text-bg-success",
+        OfferEmailStatus.Previewed => "text-bg-info",
+        OfferEmailStatus.Failed => "text-bg-danger",
+        OfferEmailStatus.Sending or OfferEmailStatus.Pending => "text-bg-warning",
+        _ => "text-bg-secondary"
+    };
+    string StatusClass(ReservationStatus s) => s switch
+    {
+        ReservationStatus.Pending => "text-bg-warning",
+        ReservationStatus.Approved => "text-bg-success",
+        ReservationStatus.Rejected => "text-bg-danger",
+        ReservationStatus.Cancelled => "text-bg-secondary",
+        _ => "text-bg-primary"
+    };
+}
+<div class="page-header">
+    <div><h1 class="page-title">Rezervasyon Yönetimi</h1><p class="page-subtitle">Kiralama taleplerini inceleyin, onaylayın veya reddedin.</p></div>
+    @if (Model.DemoEnabled)
+    {
+        <a class="btn-accent" asp-action="Demo"><i class="bi bi-plus-lg"></i> Test Rezervasyonu</a>
+    }
+</div>
+@if (TempData["SuccessMessage"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+@if (TempData["OfferMessage"] is string offerMessage)
+{
+    <div class="alert alert-info">@offerMessage</div>
+}
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+<form method="get" asp-action="Index" class="d-flex gap-2 align-items-center flex-wrap mb-4">
+    <label for="status">Durum</label>
+    <select class="form-select w-auto" id="status" name="status">
+        <option value="">Tümü</option>
+        @foreach (var status in Enum.GetValues<ReservationStatus>())
+        {
+            <option value="@status" selected="@(Model.Status == status)">@StatusLabel(status)</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-outline-secondary">Filtrele</button>
+    <span class="text-secondary">@result.TotalCount kayıt</span>
+</form>
+@if (result.Items.Count == 0)
+{
+    <div class="brand-empty">Bu durumda rezervasyon bulunmuyor.</div>
+}
+else
+{
+    <div class="table-responsive rounded border">
+        <table class="table table-dark align-middle table-hover mb-0">
+            <thead><tr><th>No</th><th>Araç / Şube</th><th>Müşteri</th><th>Kiralama Tarihleri</th><th>Toplam</th><th>Durum / İşlem</th><th>Teklif / E-posta</th></tr></thead>
+            <tbody>
+                @foreach (var r in result.Items)
+                {
+                    <tr>
+                        <td>#@r.ReservationId</td>
+                        <td><strong>@r.Car.Brand.BrandName @r.Car.Model</strong><div class="small text-secondary">@r.PickupBranch.BranchName</div></td>
+                        <td>
+                            @r.Customer.FirstName @r.Customer.LastName
+                            <div class="small text-secondary">@r.Customer.Email</div>
+                            @if (r.Customer.Email == "carola-demo@example.invalid")
+                            {
+                                <span class="badge text-bg-secondary">Test</span>
+                            }
+                        </td>
+                        <td>@r.PickupDate.ToString("dd.MM.yyyy") – @r.ReturnDate.ToString("dd.MM.yyyy")<div class="small text-secondary">@((r.ReturnDate.Date - r.PickupDate.Date).Days) gün × @r.DailyPriceSnapshot.ToString("C", tr)</div></td>
+                        <td><strong>@r.TotalPrice.ToString("C", tr)</strong></td>
+                        <td>
+                            <span class="badge @StatusClass(r.Status)">@StatusLabel(r.Status)</span>
+                            @if (!string.IsNullOrWhiteSpace(r.AdminNote))
+                            {
+                                <div class="small">@r.AdminNote</div>
+                            }
+                            @if (r.Status is ReservationStatus.Pending or ReservationStatus.Approved)
+                            {
+                                <form method="post" asp-action="Review" class="mt-2">
+                                    <input type="hidden" name="id" value="@r.ReservationId" />
+                                    <input class="form-control form-control-sm mb-2" name="note" maxlength="500" placeholder="Yönetici notu (red için zorunlu)" aria-label="Yönetici notu" />
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        @if (r.Status == ReservationStatus.Pending)
+                                        {
+                                            <button type="submit" name="target" value="Approved" class="btn btn-sm btn-success">Onayla</button>
+                                            <button type="submit" name="target" value="Rejected" class="btn btn-sm btn-danger">Reddet</button>
+                                        }
+                                        else if (r.ReturnDate.Date <= DateTime.Today)
+                                        {
+                                            <button type="submit" name="target" value="Completed" class="btn btn-sm btn-primary">Tamamla</button>
+                                        }
+                                        <button type="submit" name="target" value="Cancelled" class="btn btn-sm btn-outline-secondary" onclick="return confirm('Bu rezervasyonu iptal etmek istediğinizden emin misiniz?');">İptal</button>
+                                    </div>
+                                </form>
+                            }
+                        </td>
+                        <td style="min-width:210px">
+                            @if (r.OfferCoupon is not null)
+                            {
+                                <span class="badge @OfferClass(r.OfferEmailStatus)">@OfferLabel(r.OfferEmailStatus)</span>
+                                <div class="small mt-1">%@(r.OfferCoupon.DiscountPercent.ToString("0")) kupon · @(r.OfferCoupon.IsActive && r.OfferCoupon.ValidUntil > DateTime.UtcNow ? "Aktif" : "Pasif / süresi dolmuş")</div>
+                                <div class="small text-break">@r.OfferCoupon.Code</div>
+                                <div class="small text-light opacity-75">Geçerlilik: @r.OfferCoupon.ValidUntil.ToString("dd.MM.yyyy") (UTC)</div>
+                                @if (r.OfferEmailAttempts > 0)
+                                {
+                                    <div class="small text-light opacity-75">Deneme: @r.OfferEmailAttempts</div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(r.OfferEmailError))
+                                {
+                                    <div class="small text-warning">@r.OfferEmailError</div>
+                                }
+                                @if (r.Status == ReservationStatus.Approved && r.OfferCoupon.IsActive &&
+                                                    r.OfferCoupon.ValidUntil > DateTime.UtcNow &&
+                                                    (r.OfferEmailStatus is OfferEmailStatus.Pending or OfferEmailStatus.Failed ||
+                                                    (Model.LiveDeliveryEnabled && r.OfferEmailStatus == OfferEmailStatus.Previewed && !r.Customer.Email.EndsWith(".invalid", StringComparison.OrdinalIgnoreCase)) ||
+                                                    (r.OfferEmailStatus == OfferEmailStatus.Sending && r.OfferEmailLastAttemptAt < DateTime.UtcNow.AddMinutes(-10))))
+                                {
+                                    <form asp-action="RetryOffer" method="post" class="mt-2">
+                                        <input type="hidden" name="id" value="@r.ReservationId" />
+                                        @if (r.OfferEmailStatus is OfferEmailStatus.Sending or OfferEmailStatus.Failed)
+                                        {
+                                            <div class="small text-warning mb-1">Önceki iletim belirsizse tekrar deneme çift e-posta oluşturabilir.</div>
+                                        }
+                                        <button class="btn btn-sm btn-outline-light" type="submit">Teklifi gönder / tekrar dene</button>
+                                    </form>
+                                }
+                            }
+                            else
+                            {
+                                <span class="small text-light opacity-75">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+@if (result.TotalPages > 1)
+{
+    <nav class="mt-3 d-flex align-items-center gap-2">
+        @if (result.Page > 1)
+        {
+            <a class="btn btn-outline-secondary" asp-route-status="@Model.Status" asp-route-page="@(result.Page - 1)">Önceki</a>
+        }
+        <span>@result.Page / @result.TotalPages</span>
+        @if (result.Page < result.TotalPages)
+        {
+            <a class="btn btn-outline-secondary" asp-route-status="@Model.Status" asp-route-page="@(result.Page + 1)">Sonraki</a>
+        }
+    </nav>
+}

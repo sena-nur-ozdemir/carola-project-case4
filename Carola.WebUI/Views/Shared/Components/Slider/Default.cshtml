@@ -1,0 +1,69 @@
+﻿@model List<Carola.EntityLayer.Entities.Slider>
+
+<section class="home-hero" aria-label="Rental offers" data-home-slider>
+    @if (Model.Count > 0)
+    {
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            var item = Model[i];
+            <article class="home-hero-slide" data-slide hidden="@(i != 0 ? "hidden" : null)" aria-label="Slide @(i + 1) of @Model.Count">
+                @if (PublicImage.Url(item.ImageUrl) is string image)
+                {
+                    <img class="home-hero-photo" src="@image" alt="" loading="@(i == 0 ? "eager" : "lazy")" onerror="this.hidden=true" />
+                }
+                <div class="home-hero-shade"></div>
+                <div class="container home-hero-inner">
+                    <div class="home-hero-copy">
+                        <span class="home-hero-kicker">Carola · Car rental</span>
+                        @if (i == 0)
+                        {
+                            <h1>@item.Title</h1>
+                        }
+                        else
+                        {
+                            <h2>@item.Title</h2>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.Description))
+                        {
+                            <p>@item.Description</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.ButtonText) && PublicImage.Url(item.ButtonUrl) is string buttonUrl)
+                        {
+                            <a class="home-primary" href="@(buttonUrl == "/" ? Url.Action("Index", "Cars", new { area = "" }) : buttonUrl)">@item.ButtonText <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        }
+                    </div>
+                </div>
+            </article>
+        }
+        @if (Model.Count > 1)
+        {
+            <div class="container home-hero-controls" data-slider-controls hidden>
+                <div class="home-slide-status" aria-live="off">
+                    <span data-slide-number>01</span><span class="home-slide-divider"></span><span>@Model.Count.ToString("D2")</span>
+                </div>
+                <div class="home-hero-dots" aria-label="Choose slide">
+                    @for (var i = 0; i < Model.Count; i++)
+                    {
+                        <button type="button" data-slide-to="@i" aria-label="Show slide @(i + 1)" aria-pressed="@(i == 0 ? "true" : "false")"></button>
+                    }
+                </div>
+                <div class="home-hero-nav">
+                    <button type="button" data-slide-prev aria-label="Previous slide"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                    <button type="button" data-slide-next aria-label="Next slide"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                    <button type="button" data-slide-pause aria-label="Pause slideshow"><i class="fas fa-pause" aria-hidden="true"></i></button>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <article class="home-hero-slide">
+            <div class="container home-hero-inner">
+                <div class="home-hero-copy">
+                    <h1>Find your next rental car</h1>
+                    <a asp-area="" asp-controller="Cars" asp-action="Index" class="home-primary">Explore Cars <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </div>
+        </article>
+    }
+</section>

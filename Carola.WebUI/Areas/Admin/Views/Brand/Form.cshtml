@@ -1,0 +1,49 @@
+﻿@model BrandFormViewModel
+@{
+    bool isEdit = Model.BrandId > 0;
+    string formAction = isEdit ? "Edit" : "Create";
+    int? routeId = isEdit ? Model.BrandId : null;
+    ViewData["Title"] = isEdit ? "Marka Düzenle" : "Yeni Marka Ekle";
+}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@ViewData["Title"]</h1>
+        <p class="page-subtitle">Marka bilgilerini aşağıdaki formdan yönet.</p>
+    </div>
+    <a class="btn-outline" asp-area="Admin" asp-controller="Brand" asp-action="Index"><i class="bi bi-arrow-left"></i> Listeye Dön</a>
+</div>
+<div class="brand-panel">
+    <form asp-area="Admin" asp-controller="Brand" asp-action="@formAction" asp-route-id="@routeId" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="BrandName" class="form-label"></label>
+            <input asp-for="BrandName" class="form-control" placeholder="Örn. BMW" />
+            <span asp-validation-for="BrandName" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Country" class="form-label"></label>
+            <input asp-for="Country" class="form-control" placeholder="Örn. Almanya" />
+            <span asp-validation-for="Country" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="LogoUrl" class="form-label"></label>
+            <input asp-for="LogoUrl" class="form-control" placeholder="https://..." />
+            <span asp-validation-for="LogoUrl" class="text-danger"></span>
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="IsFeatured" class="form-check-input" />
+            <label asp-for="IsFeatured" class="form-check-label"></label>
+        </div>
+        @if (isEdit)
+        {
+            <div class="form-check mb-3">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+        }
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn-accent"><i class="bi bi-check-lg"></i> Kaydet</button>
+            <a class="btn-outline" asp-area="Admin" asp-controller="Brand" asp-action="Index">İptal</a>
+        </div>
+    </form>
+</div>

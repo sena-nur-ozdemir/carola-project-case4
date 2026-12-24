@@ -1,0 +1,19 @@
+﻿@model BookingSummaryViewModel
+<div class="booking-panel booking-summary">
+    <partial name="_PublicImage" model='@(new PublicImageViewModel(Model.Car.ImageUrl, Model.Car.Brand.BrandName + " " + Model.Car.Model))' />
+    <h3>@Model.Car.Brand.BrandName @Model.Car.Model</h3>
+    <div class="booking-hint">@Model.Car.Branch.BranchName — @Model.Car.Branch.Location.City</div>
+    <div class="summary-line"><span>Daily rate</span><strong>₺@((Model.Quote?.DailyPrice ?? Model.Car.DailyPrice).ToString("N2"))</strong></div>
+    @if (Model.Quote is { } q)
+    {
+        <div class="summary-line"><span>Pickup</span><strong>@q.PickupDate.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</strong></div>
+        <div class="summary-line"><span>Return</span><strong>@q.ReturnDate.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</strong></div>
+        <div class="summary-line"><span>Duration</span><strong>@q.Days @(q.Days == 1 ? "day" : "days")</strong></div>
+        <div class="summary-line total"><span>Total</span><span>₺@q.TotalPrice.ToString("N2")</span></div>
+        <p class="booking-hint">No payment is collected at this stage. Your request will be reviewed by our team.</p>
+    }
+    else
+    {
+        <p class="booking-hint">Choose available dates to see your total.</p>
+    }
+</div>

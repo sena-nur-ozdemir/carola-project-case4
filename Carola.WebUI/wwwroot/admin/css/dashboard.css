@@ -1,0 +1,320 @@
+﻿.dashboard-page {
+    --dash-surface: #171b23;
+    --dash-border: #2b303b;
+    --dash-muted: #a3adbd;
+    --dash-text: #eef1f6;
+    color: var(--dash-text);
+}
+
+    .dashboard-page .page-subtitle {
+        color: var(--dash-muted);
+    }
+
+.dashboard-metrics {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.dashboard-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 19px;
+    background: var(--dash-surface);
+    border: 1px solid var(--dash-border);
+    border-radius: 14px;
+    color: var(--dash-text);
+    text-decoration: none;
+    min-width: 0;
+}
+
+    .dashboard-metric:hover, .dashboard-metric:focus-visible {
+        border-color: var(--accent);
+        color: var(--dash-text);
+    }
+
+.dashboard-metric-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    color: var(--dash-muted);
+    font-size: 13px;
+}
+
+    .dashboard-metric-top i {
+        display: grid;
+        place-items: center;
+        width: 33px;
+        height: 33px;
+        border-radius: 9px;
+        background: #232a35;
+        color: var(--dash-text);
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+.dashboard-metric strong {
+    font-family: 'Syne',sans-serif;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.dashboard-metric-accent {
+    border-color: #6d7934;
+    background: #20251c;
+}
+
+    .dashboard-metric-accent .dashboard-metric-top i {
+        background: var(--accent-dim);
+        color: var(--accent);
+    }
+
+.dashboard-muted {
+    font-size: 13px;
+    color: var(--dash-muted);
+}
+
+.dashboard-panels {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.dashboard-panel {
+    background: var(--dash-surface);
+    border: 1px solid var(--dash-border);
+    padding: 22px;
+    border-radius: 14px;
+    min-width: 0;
+}
+
+.dashboard-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 19px;
+    flex-wrap: wrap;
+}
+
+    .dashboard-panel-head h2 {
+        margin: 0;
+        font-size: 16px;
+        font-family: 'DM Sans',sans-serif;
+        font-weight: 600;
+    }
+
+    .dashboard-panel-head a {
+        color: var(--accent);
+        font-size: 13px;
+        text-decoration: none;
+    }
+
+        .dashboard-panel-head a:hover {
+            text-decoration: underline;
+        }
+
+.dashboard-status-list {
+    display: grid;
+    gap: 14px;
+}
+
+.dashboard-status-row {
+    display: grid;
+    grid-template-columns: 112px 1fr 30px;
+    align-items: center;
+    gap: 12px;
+    color: var(--dash-text);
+    text-decoration: none;
+    font-size: 13px;
+}
+
+    .dashboard-status-row:hover {
+        color: var(--accent);
+    }
+
+    .dashboard-status-row strong {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+.dashboard-bar {
+    display: block;
+    height: 9px;
+    border-radius: 5px;
+    background: #2a303b;
+    overflow: hidden;
+}
+
+    .dashboard-bar > span {
+        display: block;
+        height: 100%;
+        border-radius: 5px;
+        background: #748093;
+    }
+
+    .dashboard-bar .pending {
+        background: #dcae50;
+    }
+
+    .dashboard-bar .approved {
+        background: #39c698;
+    }
+
+    .dashboard-bar .completed {
+        background: #669df7;
+    }
+
+    .dashboard-bar .rejected {
+        background: #e46c70;
+    }
+
+.dashboard-total {
+    font-size: clamp(25px,3vw,36px);
+    line-height: 1.2;
+    font-weight: 700;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-small-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 10px;
+    margin-top: 18px;
+}
+
+    .dashboard-small-grid > * {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        border-top: 1px solid var(--dash-border);
+        padding-top: 12px;
+        color: var(--dash-text);
+        text-decoration: none;
+    }
+
+    .dashboard-small-grid strong {
+        font-size: 25px;
+        line-height: 1.2;
+    }
+
+    .dashboard-small-grid span {
+        color: var(--dash-muted);
+        font-size: 12px;
+    }
+
+    .dashboard-small-grid a:hover {
+        color: var(--accent);
+    }
+
+.dashboard-mail {
+    grid-column: 1/-1;
+}
+
+    .dashboard-mail .dashboard-muted {
+        margin-top: 16px;
+        margin-bottom: 0;
+    }
+
+.dashboard-green {
+    color: #39c698;
+}
+
+.dashboard-red {
+    color: #e46c70;
+}
+
+.dashboard-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--dash-text);
+    --bs-table-border-color: var(--dash-border);
+    font-size: 14px;
+}
+
+    .dashboard-table th {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--dash-muted);
+    }
+
+    .dashboard-table td, .dashboard-table th {
+        padding: 12px 8px;
+    }
+
+    .dashboard-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+.dashboard-pill {
+    display: inline-block;
+    white-space: nowrap;
+    font-size: 12px;
+    border-radius: 6px;
+    padding: 4px 8px;
+    background: #303745;
+    color: #c8d1de;
+}
+
+    .dashboard-pill.pending {
+        background: #4a391c;
+        color: #f6d18b;
+    }
+
+    .dashboard-pill.approved {
+        background: #1c4136;
+        color: #85e6b9;
+    }
+
+    .dashboard-pill.completed {
+        background: #253d62;
+        color: #a9c8ff;
+    }
+
+    .dashboard-pill.rejected {
+        background: #4c282e;
+        color: #ffb5b5;
+    }
+
+.dashboard-footnote {
+    margin: 14px 0 0;
+    font-size: 12px;
+    color: var(--dash-muted);
+}
+
+@media(max-width:1200px) {
+    .dashboard-metrics {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:800px) {
+    .dashboard-panels {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:450px) {
+    .dashboard-metrics {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .dashboard-panel {
+        padding: 15px;
+    }
+
+    .dashboard-status-row {
+        grid-template-columns: 100px 1fr 24px;
+        gap: 8px;
+    }
+
+    .dashboard-small-grid {
+        gap: 7px;
+    }
+}

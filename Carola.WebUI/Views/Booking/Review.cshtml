@@ -1,0 +1,39 @@
+﻿@model BookingReviewViewModel
+@{
+    Layout = "~/Views/Shared/_CarolaLayout.cshtml";
+    ViewData["Title"] = "Review booking";
+}
+<link rel="stylesheet" href="~/css/carola-booking.css" asp-append-version="true" />
+<section class="carola-booking">
+    <div class="container">
+        <div class="section-title mb_40"><span class="sub-title">Booking</span><h1 class="title">Review your booking</h1></div>
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="booking-panel">
+                    <div class="alert alert-success">The document fields have been read. Please review the extracted values before submitting.</div>
+                    <h2>Automatically extracted details</h2>
+                    <p class="booking-hint">These values are read-only. If anything is incorrect, go back and upload a clearer image.</p>
+                    <div class="booking-row">
+                        <div><label for="readFirst">First name</label><input id="readFirst" class="form-control" value="@Model.Identity.FirstName" readonly /></div>
+                        <div><label for="readLast">Last name</label><input id="readLast" class="form-control" value="@Model.Identity.LastName" readonly /></div>
+                        <div><label for="readBirth">Date of birth</label><input id="readBirth" class="form-control" value="@Model.Identity.BirthDate.ToString("dd.MM.yyyy")" readonly /></div>
+                        <div><label for="readIssue">Date of issue</label><input id="readIssue" class="form-control" value="@Model.Identity.DriverLicenseIssueDate.ToString("dd.MM.yyyy")" readonly /></div>
+                        <div><label for="readClass">Licence class</label><input id="readClass" class="form-control" value="@Model.Identity.DriverLicenseClass" readonly /></div>
+                        <div><label for="readEmail">Email</label><input id="readEmail" class="form-control" value="@Model.Email" readonly /></div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.Phone))
+                    {
+                        <div class="mt-3"><label for="readPhone">Phone</label><input id="readPhone" class="form-control" value="@Model.Phone" readonly /></div>
+                    }
+                    <p class="booking-hint mt-3">OCR reads visible text; licence validity and authenticity are not verified. The document will need to be checked separately. This review expires in 15 minutes.</p>
+                    <form asp-area="" asp-controller="Booking" asp-action="Confirm" method="post">
+                        <input type="hidden" name="ticket" value="@Model.Ticket" />
+                        <button type="submit" class="btn-style-four">Submit booking request</button>
+                    </form>
+                    <a class="btn-style-three mt-3" asp-area="" asp-controller="Booking" asp-action="Index" asp-route-carId="@Model.Car.CarId" asp-route-pickupDate="@Model.Quote.PickupDate.ToString("yyyy-MM-dd")" asp-route-returnDate="@Model.Quote.ReturnDate.ToString("yyyy-MM-dd")">Read another image</a>
+                </div>
+            </div>
+            <div class="col-lg-5"><partial name="_Summary" model="@(new BookingSummaryViewModel(Model.Car, Model.Quote))" /></div>
+        </div>
+    </div>
+</section>

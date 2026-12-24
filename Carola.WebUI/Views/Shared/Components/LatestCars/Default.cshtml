@@ -1,0 +1,17 @@
+﻿@model List<Carola.EntityLayer.Entities.Car>
+<section class="featured-car-section pt_120 pb_90 carola-latest" id="cars">
+    <div class="container">
+        <div class="section-title centred mb_60"><span class="sub-title">Our Fleet</span><h2 class="title">Latest Cars</h2></div>
+        @if (Model.Count == 0)
+        {
+            <p class="text-center">No vehicles available yet.</p>
+        }
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12"><partial name="_PublicCarCard" model="item" /></div>
+            }
+        </div>
+        <div class="text-center"><a asp-area="" asp-controller="Cars" asp-action="Index" class="btn-style-three">View all cars</a></div>
+    </div>
+</section>

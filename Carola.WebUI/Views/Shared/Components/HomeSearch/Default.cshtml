@@ -1,0 +1,39 @@
+﻿@model List<Carola.EntityLayer.Entities.Branch>
+<section class="home-search" id="search" aria-labelledby="home-search-title">
+    <div class="container">
+        <div class="home-search-panel">
+            <h2 id="home-search-title">Find your rental car</h2>
+            <form asp-area="" asp-controller="Cars" asp-action="Index" method="get" class="home-search-grid">
+                <div class="home-search-field">
+                    <label for="homeBranch"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Pickup branch</label>
+                    <select class="form-select" name="branchId" id="homeBranch">
+                        <option value="">All branches</option>
+                        @foreach (var item in Model)
+                        {
+                            <option value="@item.BranchId">@item.Location.City - @item.BranchName</option>
+                        }
+                    </select>
+                </div>
+                <div class="home-search-field">
+                    <label for="homePickup"><i class="far fa-calendar" aria-hidden="true"></i> Pickup date</label>
+                    <input class="form-control" id="homePickup" name="pickupDate" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                </div>
+                <div class="home-search-field">
+                    <label for="homeReturn"><i class="far fa-calendar-check" aria-hidden="true"></i> Return date</label>
+                    <input class="form-control" id="homeReturn" name="returnDate" type="date" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required />
+                </div>
+                <div class="home-search-field">
+                    <label for="homeSeats"><i class="fas fa-users" aria-hidden="true"></i> Passengers</label>
+                    <select class="form-select" id="homeSeats" name="seats">
+                        <option value="">Any</option>
+                        @for (var i = 1; i <= 8; i++)
+                        {
+                            <option value="@i">@i</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="home-primary"><i class="fas fa-search" aria-hidden="true"></i> Search cars</button>
+            </form>
+        </div>
+    </div>
+</section>
