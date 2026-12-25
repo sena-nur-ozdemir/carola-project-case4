@@ -1,3 +1,4 @@
+using Carola.BusinessLayer.Concrete;
 using Carola.DataAccessLayer.Context;
 using Carola.DataAccessLayer.EntityFramework;
 using Carola.EntityLayer.Entities;
@@ -24,6 +25,18 @@ void MustReject(string name, Action action)
     catch (InvalidOperationException) { Check(name, true); return; }
     throw new Exception($"Expected rejection: {name}");
 }
+
+const string idText = "Soyadı / Surname\nEXAMPLE\nAdı / Given Names\nDEMO\nDoğum Tarihi / Date of Birth\n12.03.1991";
+const string licenceText = "1. EXAMPLE\n2. DEMO\n3. 12.03.1991\n4a. 14.05.2015\n9. B";
+var driver = DriverLicenseTextParser.ParseWithIdentity(idText, licenceText);
+Check("ID and licence match the five OCR fields", driver.FirstName == "DEMO" && driver.LastName == "EXAMPLE" &&
+    driver.BirthDate == new DateTime(1991, 3, 12) && driver.DriverLicenseIssueDate == new DateTime(2015, 5, 14) &&
+    driver.DriverLicenseClass == "B" && driver == DriverLicenseTextParser.Parse(licenceText));
+MustReject("ID alone cannot supply missing licence fields", () => DriverLicenseTextParser.Parse(idText));
+MustReject("Different document owners", () => DriverLicenseTextParser.ParseWithIdentity(idText.Replace("DEMO", "OTHER"), licenceText));
+MustReject("Different birth dates", () => DriverLicenseTextParser.ParseWithIdentity(idText.Replace("1991", "1992"), licenceText));
+MustReject("ID issue date cannot replace licence issue date", () =>
+    DriverLicenseTextParser.ParseWithIdentity(idText + "\nIssue date: 04.05.2020", licenceText.Replace("4a. 14.05.2015", "")));
 
 var start = DateTime.Today.AddDays(2);
 var end = start.AddDays(3);

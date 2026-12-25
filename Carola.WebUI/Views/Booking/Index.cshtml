@@ -35,8 +35,8 @@
                 @if (Model.Quote != null)
                 {
                     <div class="booking-panel">
-                        <h2>Contact and driver's licence</h2>
-                        <p class="booking-hint">Upload a clear front image. The name, birth date, issue date and licence class are read automatically with local OCR. Do not type identity fields manually.</p>
+                        <h2>Contact and driver documents</h2>
+                        <p class="booking-hint">Upload the front of your driver's licence, or an ID card with a matching licence. We read your name, birth date, licence issue date and class automatically.</p>
                         <form asp-area="" asp-controller="Booking" asp-action="ReadDocument" method="post" enctype="multipart/form-data" id="bookingOcrForm">
                             <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
                             <input asp-for="CarId" type="hidden" />
@@ -57,14 +57,20 @@
                                 <div id="couponStatus" role="status" aria-live="polite"></div>
                             </div>
                             <div class="mt-4">
-                                <label asp-for="LicenseImage">Driver's licence image (PNG or JPEG)</label>
+                                <label asp-for="LicenseImage">Driver's licence or ID card (PNG or JPEG)</label>
                                 <input asp-for="LicenseImage" type="file" accept="image/png,image/jpeg" class="form-control" required />
                                 <span asp-validation-for="LicenseImage"></span>
-                                <p class="booking-hint">Maximum 5 MB. The image is processed locally and is not saved as a document. This portfolio demo should use a fictional sample, not a real identity document.</p>
+                                <details class="mt-3">
+                                    <summary>Using an ID card? Attach your driver's licence here</summary>
+                                    <label class="mt-2" asp-for="SupportingLicenseImage">Matching driver's licence (PNG or JPEG)</label>
+                                    <input asp-for="SupportingLicenseImage" type="file" accept="image/png,image/jpeg" class="form-control" />
+                                </details>
+                                <span asp-validation-for="SupportingLicenseImage"></span>
+                                <p class="booking-hint">Maximum 5 MB per image. Images are processed locally. Use fictional samples only for this portfolio demo.</p>
                             </div>
                             <div class="booking-consent">
                                 <input asp-for="Consent" type="checkbox" required />
-                                <label asp-for="Consent">I agree to the image being processed to extract the five required fields for this reservation.</label>
+                                <label asp-for="Consent">I agree to local processing of the uploaded images to extract the five required fields for this reservation.</label>
                             </div>
                             <span asp-validation-for="Consent"></span>
                             <button type="submit" class="btn-style-four" id="bookingOcrButton">Read document and review</button>

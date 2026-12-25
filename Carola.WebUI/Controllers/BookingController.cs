@@ -59,7 +59,7 @@ public sealed class BookingController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("booking-ocr")]
-    [RequestSizeLimit(6 * 1024 * 1024)]
+    [RequestSizeLimit(11 * 1024 * 1024)]
     [RequestFormLimits(MultipartBodyLengthLimit = 5 * 1024 * 1024 + 65536, MemoryBufferThreshold = 6 * 1024 * 1024)]
     public async Task<IActionResult> ReadDocument(BookingViewModel model, CancellationToken cancellationToken)
     {
@@ -68,18 +68,34 @@ public sealed class BookingController : Controller
         var file = model.LicenseImage;
         if (file == null || file.Length <= 0 || file.Length > DriverLicenseImageValidator.MaxBytes)
             ModelState.AddModelError(nameof(model.LicenseImage), "Choose a PNG or JPEG image of up to 5 MB.");
+        var supporting = model.SupportingLicenseImage;
+        if (supporting != null && (supporting.Length <= 0 || supporting.Length > DriverLicenseImageValidator.MaxBytes))
+            ModelState.AddModelError(nameof(model.SupportingLicenseImage), "Choose a PNG or JPEG image of up to 5 MB.");
         if (!ModelState.IsValid || model.Quote == null) return View("Index", model);
         try
         {
             byte[] bytes = new byte[(int)model.LicenseImage!.Length];
+            byte[]? licenceBytes = null;
             DriverLicenseReadResult identity;
             try
             {
                 await using var source = model.LicenseImage.OpenReadStream();
                 await source.ReadExactlyAsync(bytes.AsMemory(), cancellationToken);
-                identity = await _ocr.ReadAsync(bytes, cancellationToken);
+                if (supporting == null)
+                    identity = await _ocr.ReadAsync(bytes, cancellationToken);
+                else
+                {
+                    licenceBytes = new byte[(int)supporting.Length];
+                    await using var licenceSource = supporting.OpenReadStream();
+                    await licenceSource.ReadExactlyAsync(licenceBytes, cancellationToken);
+                    identity = await _ocr.ReadWithIdentityAsync(bytes, licenceBytes, cancellationToken);
+                }
             }
-            finally { CryptographicOperations.ZeroMemory(bytes); }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(bytes);
+                if (licenceBytes != null) CryptographicOperations.ZeroMemory(licenceBytes);
+            }
 
             var quote = model.Quote;
             var request = new ReservationRequest(model.CarId, quote.PickupDate, quote.ReturnDate,

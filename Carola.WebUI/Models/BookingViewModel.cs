@@ -17,6 +17,7 @@ public sealed class BookingViewModel
     [StringLength(50, ErrorMessage = "Coupon codes can contain up to 50 characters.")]
     public string? CouponCode { get; set; }
     public IFormFile? LicenseImage { get; set; }
+    public IFormFile? SupportingLicenseImage { get; set; }
     public bool Consent { get; set; }
     [BindNever, ValidateNever] public Car Car { get; set; } = null!;
     [BindNever, ValidateNever] public ReservationQuote? Quote { get; set; }

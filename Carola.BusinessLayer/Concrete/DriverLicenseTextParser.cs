@@ -17,28 +17,56 @@ public static class DriverLicenseTextParser
     private const string Issue = @"(?:verili[şs]\s+tarihi|d[üu]zenleme\s+tarihi|date\s+of\s+issue|issue\s+date)";
     private const string Category = @"(?:ehliyet\s+s[ıiİI]n[ıiİI]f[ıiİI]|s[ıiİI]n[ıiİI]f[ıiİI]|licen[cs]e\s+class|categories|category)";
 
-    public static DriverLicenseReadResult Parse(string raw)
+    public static DriverLicenseReadResult ParseWithIdentity(string identityText, string licenceText)
+    {
+        var (first, last, birth) = ReadIdentity(Lines(identityText));
+        var licence = Parse(licenceText);
+        if (!string.Equals(first, licence.FirstName, StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(last, licence.LastName, StringComparison.OrdinalIgnoreCase) ||
+            birth != licence.BirthDate)
+            throw new InvalidOperationException("The name or birth date does not match. Check both documents and try again.");
+
+        return new DriverLicenseReadResult(first, last, birth, licence.DriverLicenseIssueDate, licence.DriverLicenseClass);
+    }
+
+    private static string[] Lines(string raw)
     {
         if (string.IsNullOrWhiteSpace(raw) || raw.Length > 50000)
             throw Unreadable();
-        var lines = raw.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+        return raw.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
             .Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();
+    }
+
+    private static (string First, string Last, DateTime Birth) ReadIdentity(string[] lines)
+    {
         string last = Name(Field(lines, Surname, "1"));
         string first = Name(Field(lines, GivenName, "2"));
         DateTime birth = Date(Field(lines, Birth, "3"));
+        return (first, last, birth);
+    }
+
+    public static DriverLicenseReadResult Parse(string raw)
+    {
+        var lines = Lines(raw);
+        var (first, last, birth) = ReadIdentity(lines);
+        if (FindField(lines, Category, "9") is not string licenceClass)
+            throw new InvalidOperationException("The licence class is missing. Upload a clear driver's licence or attach it alongside your ID card.");
         DateTime issue = Date(Field(lines, Issue, "4a"));
-        string category = Class(Field(lines, Category, "9"));
+        string category = Class(licenceClass);
 
         if (birth >= DateTime.Today || issue < birth || issue > DateTime.Today)
             throw Unreadable();
         return new DriverLicenseReadResult(first, last, birth, issue, category);
     }
 
-    private static string Field(string[] lines, string label, string number)
+    private static string Field(string[] lines, string label, string number) =>
+        FindField(lines, label, number) ?? throw Unreadable();
+
+    private static string? FindField(string[] lines, string label, string number)
     {
         string prefix = $@"{Regex.Escape(number)}(?:\s*[.):\-]\s*|\s+)";
         string labels = $@"{label}(?:\s*[/|]\s*{label})?";
-        string pattern = $@"^\s*(?:{prefix}(?:{labels}\s*[:\-]?\s*)?|{labels}\s*[:\-]\s*)(?<value>.*)$";
+        string pattern = $@"^\s*(?:{prefix}(?:{labels}\s*[:\-]?\s*)?|{labels}\s*(?:[:\-]\s*|$))(?<value>.*)$";
         for (int i = 0; i < lines.Length; i++)
         {
             var m = Regex.Match(lines[i], pattern, Options, RegexTimeout);
@@ -47,7 +75,7 @@ public static class DriverLicenseTextParser
             if (value.Length == 0 && i + 1 < lines.Length) value = lines[i + 1];
             if (value.Length > 0) return value;
         }
-        throw Unreadable();
+        return null;
     }
 
     private static string Name(string value)
@@ -79,5 +107,5 @@ public static class DriverLicenseTextParser
     }
 
     private static InvalidOperationException Unreadable() =>
-        new("We could not read all required licence fields reliably. Please upload a clearer, well-lit front image.");
+        new("We could not read all required fields. Use a clear front image showing the name, birth date and, for the licence, the issue date and class.");
 }

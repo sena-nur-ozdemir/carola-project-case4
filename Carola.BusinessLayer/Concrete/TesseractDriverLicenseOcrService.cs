@@ -17,7 +17,18 @@ public sealed class TesseractDriverLicenseOcrService : IDriverLicenseOcrService
         _executable = executable; _languages = languages;
     }
 
-    public async Task<DriverLicenseReadResult> ReadAsync(byte[] image, CancellationToken cancellationToken = default)
+    public async Task<DriverLicenseReadResult> ReadAsync(byte[] image, CancellationToken cancellationToken = default) =>
+        DriverLicenseTextParser.Parse(await ReadTextAsync(image, cancellationToken));
+
+    public async Task<DriverLicenseReadResult> ReadWithIdentityAsync(byte[] identityImage, byte[] licenceImage,
+        CancellationToken cancellationToken = default)
+    {
+        var identity = await ReadTextAsync(identityImage, cancellationToken);
+        var licence = await ReadTextAsync(licenceImage, cancellationToken);
+        return DriverLicenseTextParser.ParseWithIdentity(identity, licence);
+    }
+
+    private async Task<string> ReadTextAsync(byte[] image, CancellationToken cancellationToken)
     {
         DriverLicenseImageValidator.Validate(image);
         if (!await _slots.WaitAsync(0, cancellationToken))
@@ -64,7 +75,7 @@ public sealed class TesseractDriverLicenseOcrService : IDriverLicenseOcrService
                 _ = await error;
                 if (process.ExitCode != 0)
                     throw new InvalidOperationException("OCR could not read the image. Check the image and installed OCR languages.");
-                return DriverLicenseTextParser.Parse(raw);
+                return raw;
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
