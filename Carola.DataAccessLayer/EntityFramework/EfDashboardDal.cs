@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Carola.DataAccessLayer.EntityFramework;
 
-public sealed class EfDashboardDal : IDashboardDal
+public class EfDashboardDal : IDashboardDal
 {
     private readonly CarolaContext _context;
     public EfDashboardDal(CarolaContext context) => _context = context;
@@ -20,9 +20,7 @@ public sealed class EfDashboardDal : IDashboardDal
         var nextWeek = today.AddDays(7);
 
         var totalCars = await cars.CountAsync(ct);
-        var listedCars = await cars.CountAsync(c => c.IsActive && !c.IsUnderMaintenance &&
-            c.Brand.IsActive && c.Category.IsActive &&
-            c.Branch.IsActive && c.Branch.Location.IsActive, ct);
+        var listedCars = await cars.ListedForRental().CountAsync(ct);
         var maintenanceCars = await cars.CountAsync(c => c.IsUnderMaintenance, ct);
         var brands = await _context.Brands.CountAsync(b => b.IsActive, ct);
         var branches = await _context.Branches.CountAsync(b => b.IsActive && b.Location.IsActive, ct);

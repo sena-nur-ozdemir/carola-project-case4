@@ -6,7 +6,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers;
 
 [Area("Admin"), Authorize(Policy = "AdminOnly")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class DashboardController : Controller
+public class DashboardController : Controller
 {
     private readonly IDashboardService _dashboard;
     private readonly IDemoContentService _demo;

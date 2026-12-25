@@ -4,7 +4,7 @@ using Carola.EntityLayer.Models;
 
 namespace Carola.BusinessLayer.Concrete;
 
-public sealed class DashboardManager : IDashboardService
+public class DashboardManager : IDashboardService
 {
     private readonly IDashboardDal _dal;
     public DashboardManager(IDashboardDal dal) => _dal = dal;

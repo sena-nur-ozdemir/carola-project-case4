@@ -1,0 +1,53 @@
+@model Carola.EntityLayer.Entities.SiteSetting
+@{
+    var siteName = string.IsNullOrWhiteSpace(Model.SiteName) ? "Carola" : Model.SiteName;
+    var logo = PublicImage.Url(Model.LogoUrl) ?? "/carola/assets/images/footer-logo.png";
+    var description = string.IsNullOrWhiteSpace(Model.FooterDescription)
+        ? "Find the right car for your next journey."
+        : Model.FooterDescription;
+}
+<footer class="main_footer home-three">
+    <div class="container">
+        <div class="footer-top-outer">
+            <div class="row">
+                <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12">
+                    <div class="footer_widget footer_about_widget">
+                        <figure class="footer_widget_logo">
+                            <a href="/"><img src="@logo" alt="@siteName"></a>
+                        </figure>
+                        <p>@description</p>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12">
+                    <div class="footer_widget footer_resources_widget">
+                        <h4 class="footer_widget_title">Resources</h4>
+                        <ul class="resources_page_list"><li><a href="/">Home</a></li><li><a href="/Cars">Car Fleet</a></li><li><a href="/#categories">Car Types</a></li></ul>
+                    </div>
+                </div>
+                <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12">
+                    <div class="footer_widget footer_community_widget">
+                        <h4 class="footer_widget_title">Community</h4>
+                        <ul class="community_page_list"><li><a href="/#why-choose-us">Why Choose Us</a></li><li><a href="/#brands">Brands</a></li></ul>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12">
+                    <div class="footer_widget footer_contact_widget">
+                        <h4 class="footer_widget_title">Our Branches</h4><p>Explore our pickup locations.</p><ul class="footer-info-list"><li><a href="/#branches">Top Places We Serve</a></li></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom-outer">
+            <div class="copyright">
+            @if (string.IsNullOrWhiteSpace(Model.CopyrightText))
+            {
+                <text>Copyright &copy; @DateTime.Now.Year &nbsp;<a href="/">@siteName</a>, Inc. All Rights Reserved</text>
+            }
+            else
+            {
+                @Model.CopyrightText
+            }
+        </div>
+        </div>
+    </div>
+</footer>

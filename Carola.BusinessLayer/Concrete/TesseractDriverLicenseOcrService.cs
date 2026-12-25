@@ -6,7 +6,7 @@ using Carola.EntityLayer.Models;
 
 namespace Carola.BusinessLayer.Concrete;
 
-public sealed class TesseractDriverLicenseOcrService : IDriverLicenseOcrService
+public class TesseractDriverLicenseOcrService : IDriverLicenseOcrService
 {
     private readonly string _executable;
     private readonly string _languages;

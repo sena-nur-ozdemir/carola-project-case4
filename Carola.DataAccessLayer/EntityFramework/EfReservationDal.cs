@@ -10,16 +10,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Carola.DataAccessLayer.EntityFramework;
 
-public sealed class EfReservationDal : IReservationDal
+public class EfReservationDal : IReservationDal
 {
     private readonly CarolaContext _context;
     private const decimal MaxMoney = 9999999999.99m;
 
     public EfReservationDal(CarolaContext context) => _context = context;
-
-    private IQueryable<Car> AvailableCars() => _context.Cars.Where(c =>
-        c.IsActive && !c.IsUnderMaintenance && c.Brand.IsActive &&
-        c.Category.IsActive && c.Branch.IsActive && c.Branch.Location.IsActive);
 
     private Task<bool> HasOverlapAsync(int carId, DateTime pickup, DateTime dropoff, int excludeId = 0)
         => _context.Reservations.Overlapping(pickup, dropoff)
@@ -27,7 +23,7 @@ public sealed class EfReservationDal : IReservationDal
 
     public async Task<ReservationQuote> GetQuoteAsync(int carId, DateTime pickup, DateTime dropoff, CouponClaim? coupon = null)
     {
-        var car = await AvailableCars().AsNoTracking().SingleOrDefaultAsync(c => c.CarId == carId)
+        var car = await _context.Cars.AsNoTracking().ListedForRental().SingleOrDefaultAsync(c => c.CarId == carId)
             ?? throw new InvalidOperationException("This vehicle is not available.");
         if (await HasOverlapAsync(carId, pickup, dropoff))
             throw new InvalidOperationException("This vehicle is already reserved for those dates.");
@@ -138,7 +134,8 @@ public sealed class EfReservationDal : IReservationDal
             CheckTransition(r, expectedStatus, target);
             if (target == ReservationStatus.Approved)
             {
-                var available = await AvailableCars().AnyAsync(c => c.CarId == r.CarId && c.BranchId == r.PickupBranchId);
+                var available = await _context.Cars.ListedForRental()
+                    .AnyAsync(c => c.CarId == r.CarId && c.BranchId == r.PickupBranchId);
                 if (!available || await HasOverlapAsync(r.CarId, r.PickupDate, r.ReturnDate, r.ReservationId))
                     throw new InvalidOperationException("The car is no longer available or the dates overlap another booking.");
             }

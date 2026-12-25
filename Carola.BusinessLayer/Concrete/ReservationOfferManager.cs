@@ -5,7 +5,7 @@ using Carola.EntityLayer.Models;
 
 namespace Carola.BusinessLayer.Concrete;
 
-public sealed class ReservationOfferManager : IReservationOfferService
+public class ReservationOfferManager : IReservationOfferService
 {
     private readonly IReservationDal _dal;
     private readonly IReservationOfferSender _sender;

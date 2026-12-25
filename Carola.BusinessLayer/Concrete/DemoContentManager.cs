@@ -4,7 +4,7 @@ using Carola.EntityLayer.Models;
 
 namespace Carola.BusinessLayer.Concrete;
 
-public sealed class DemoContentManager : IDemoContentService
+public class DemoContentManager : IDemoContentService
 {
     private readonly IDemoContentDal _dal;
     public DemoContentManager(IDemoContentDal dal) => _dal = dal;

@@ -12,7 +12,7 @@ public static class DriverLicenseTextParser
     private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
     private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(100);
     private const string Surname = @"(?:soyad[ıiİI]?|surname|last\s+name)";
-    private const string GivenName = @"(?:ad[ıiİI]?|first\s+name|given\s+names?)";
+    private const string GivenName = @"(?:ad[ıiİI]?|first\s+name|given\s+name(?:s|\(s\))?)";
     private const string Birth = @"(?:do[ğg]um\s+tarihi|date\s+of\s+birth|birth\s+date)";
     private const string Issue = @"(?:verili[şs]\s+tarihi|d[üu]zenleme\s+tarihi|date\s+of\s+issue|issue\s+date)";
     private const string Category = @"(?:ehliyet\s+s[ıiİI]n[ıiİI]f[ıiİI]|s[ıiİI]n[ıiİI]f[ıiİI]|licen[cs]e\s+class|categories|category)";

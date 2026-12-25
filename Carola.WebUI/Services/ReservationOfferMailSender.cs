@@ -11,7 +11,7 @@ using Carola.WebUI.Models;
 
 namespace Carola.WebUI.Services;
 
-public sealed class ReservationOfferMailSender : IReservationOfferSender
+public class ReservationOfferMailSender : IReservationOfferSender
 {
     private readonly IConfiguration _configuration;
     private readonly IWebHostEnvironment _environment;

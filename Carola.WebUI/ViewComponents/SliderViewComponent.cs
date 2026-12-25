@@ -1,7 +1,5 @@
 ﻿using Carola.BusinessLayer.Abstract;
 using Microsoft.AspNetCore.Mvc;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Carola.WebUI.ViewComponents
 {
@@ -17,14 +15,7 @@ namespace Carola.WebUI.ViewComponents
         public async Task<IViewComponentResult> InvokeAsync()
         {
             var sliders = await _sliderService.TGetAllAsync();
-
-            var activeSliders = sliders
-                .Where(x => x.IsActive)
-                .OrderBy(x => x.DisplayOrder)
-                .ThenBy(x => x.SliderId)
-                .ToList();
-
-            return View(activeSliders);
+            return View(sliders.Where(x => x.IsActive).ToList());
         }
     }
 }

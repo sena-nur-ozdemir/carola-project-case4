@@ -12,7 +12,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers;
 
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Area("Admin")]
-public sealed class AccountController : Controller
+public class AccountController : Controller
 {
     private readonly IConfiguration _configuration;
     public AccountController(IConfiguration configuration) => _configuration = configuration;

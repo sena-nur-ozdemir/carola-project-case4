@@ -26,12 +26,7 @@ namespace Carola.DataAccessLayer.EntityFramework
         }
 
 
-        // Public catalog must not show inactive or maintenance vehicles,
-        // nor cars whose related brand/category/branch/location is inactive.
-        private IQueryable<Car> PublicCars() => _context.Cars.AsNoTracking()
-            .Where(x => x.IsActive && !x.IsUnderMaintenance &&
-                x.Brand.IsActive && x.Category.IsActive &&
-                x.Branch.IsActive && x.Branch.Location.IsActive);
+        private IQueryable<Car> PublicCars() => _context.Cars.AsNoTracking().ListedForRental();
 
         private static IQueryable<Car> WithDetails(IQueryable<Car> query) =>
             query.Include(x => x.Brand).Include(x => x.Category)

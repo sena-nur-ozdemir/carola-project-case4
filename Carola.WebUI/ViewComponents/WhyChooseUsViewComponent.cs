@@ -11,6 +11,6 @@ public class WhyChooseUsViewComponent : ViewComponent
     public async Task<IViewComponentResult> InvokeAsync()
     {
         var items = await _service.TGetAllAsync();
-        return View(items.Where(x => x.IsActive).OrderBy(x => x.DisplayOrder).ThenBy(x => x.WhyChooseUsId).ToList());
+        return View(items.Where(x => x.IsActive).ToList());
     }
 }

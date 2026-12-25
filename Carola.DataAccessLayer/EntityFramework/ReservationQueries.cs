@@ -5,6 +5,11 @@ namespace Carola.DataAccessLayer.EntityFramework;
 
 internal static class ReservationQueries
 {
+    // Listing eligibility is independent of the requested rental dates.
+    internal static IQueryable<Car> ListedForRental(this IQueryable<Car> cars) =>
+        cars.Where(c => c.IsActive && !c.IsUnderMaintenance &&
+            c.Brand.IsActive && c.Category.IsActive && c.Branch.IsActive && c.Branch.Location.IsActive);
+
     // Keep this predicate aligned with the filtered unique index in CarolaContext.
     internal static IQueryable<int> UsedCoupons(this IQueryable<Reservation> bookings) =>
         bookings.Where(r => r.AppliedCouponId != null &&

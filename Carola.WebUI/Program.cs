@@ -1,7 +1,9 @@
 using Carola.BusinessLayer.Abstract;
 using Carola.BusinessLayer.Concrete;
 using Carola.DataAccessLayer.Abstract;
+using Carola.DataAccessLayer.Concrete;
 using Carola.DataAccessLayer.EntityFramework;
+using Carola.EntityLayer.Entities;
 using Carola.DataAccessLayer.Context;
 using Microsoft.EntityFrameworkCore;
 using Carola.WebUI.Security;
@@ -90,6 +92,10 @@ builder.Services.AddScoped<ISliderService, SliderManager>();
 //WhyChooseUs
 builder.Services.AddScoped<IWhyChooseUsDal, EfWhyChooseUsDal>();
 builder.Services.AddScoped<IWhyChooseUsService, WhyChooseUsManager>();
+
+// Public site settings
+builder.Services.AddScoped<IGenericDal<SiteSetting>, GenericRepository<SiteSetting>>();
+builder.Services.AddScoped<ISiteSettingService, SiteSettingManager>();
 
 // Reservation
 builder.Services.AddScoped<IDashboardDal, EfDashboardDal>();

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Carola.DataAccessLayer.EntityFramework;
 
-public sealed class EfDemoContentDal : IDemoContentDal
+public class EfDemoContentDal : IDemoContentDal
 {
     private readonly CarolaContext _db;
     private const string Fleet = "/carola-demo/fleet/";

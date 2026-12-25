@@ -11,7 +11,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers;
 
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Area("Admin"), Authorize(Policy = "AdminOnly")]
-public sealed class ReservationController : Controller
+public class ReservationController : Controller
 {
     private readonly IReservationService _reservations;
     private readonly ICarService _cars;

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc.Authorization;
 
 namespace Carola.WebUI.Security;
 
-public sealed class AdminAuthorizationConvention : IApplicationModelConvention
+public class AdminAuthorizationConvention : IApplicationModelConvention
 {
     public void Apply(ApplicationModel application)
     {

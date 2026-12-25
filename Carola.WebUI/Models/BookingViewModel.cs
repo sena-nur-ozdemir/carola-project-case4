@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace Carola.WebUI.Models;
 
-public sealed class BookingViewModel
+public class BookingViewModel
 {
     [Range(1, int.MaxValue, ErrorMessage = "Select a car.")] public int CarId { get; set; }
     [Required(ErrorMessage = "Select a pickup date."), DataType(DataType.Date)] public DateTime? PickupDate { get; set; }

@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace Carola.WebUI.Controllers;
 
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class BookingController : Controller
+public class BookingController : Controller
 {
     private readonly ICarService _cars;
     private readonly IReservationService _reservations;

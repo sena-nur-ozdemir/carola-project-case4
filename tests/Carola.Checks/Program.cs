@@ -29,6 +29,8 @@ void MustReject(string name, Action action)
 const string idText = "Soyadı / Surname\nEXAMPLE\nAdı / Given Names\nDEMO\nDoğum Tarihi / Date of Birth\n12.03.1991";
 const string licenceText = "1. EXAMPLE\n2. DEMO\n3. 12.03.1991\n4a. 14.05.2015\n9. B";
 var driver = DriverLicenseTextParser.ParseWithIdentity(idText, licenceText);
+Check("Bilingual Given Name(s) label", driver ==
+    DriverLicenseTextParser.ParseWithIdentity(idText.Replace("Given Names", "Given Name(s)"), licenceText));
 Check("ID and licence match the five OCR fields", driver.FirstName == "DEMO" && driver.LastName == "EXAMPLE" &&
     driver.BirthDate == new DateTime(1991, 3, 12) && driver.DriverLicenseIssueDate == new DateTime(2015, 5, 14) &&
     driver.DriverLicenseClass == "B" && driver == DriverLicenseTextParser.Parse(licenceText));
@@ -125,7 +127,7 @@ Check("Completion keeps next rental offer", past.OfferCoupon.IsValidAt(now));
 using var db = new CarolaContext(new DbContextOptionsBuilder<CarolaContext>().UseSqlServer().Options);
 Check("EF model matches migration snapshot", !db.Database.HasPendingModelChanges());
 var conflicts = db.Reservations.Overlapping(start, end);
-var search = db.Cars.Where(c => !conflicts.Any(r => r.CarId == c.CarId));
+var search = db.Cars.ListedForRental().Where(c => !conflicts.Any(r => r.CarId == c.CarId));
 Check("Availability translates to SQL Server", search.ToQueryString().Contains("NOT EXISTS"));
 Check("Offer checks translate to SQL Server", db.Reservations.EligibleForOffer(1, 0, false, now)
     .ToQueryString().Contains("ValidUntil"));
@@ -206,10 +208,28 @@ DemoContentResult Stage() => demo.StageMissing(db.Brands.Local.ToList(), db.Cate
     db.Sliders.Local.Any(), db.WhyChooseUsItems.Local.Any());
 Check("Empty demo catalog", Stage() == new DemoContentResult(9, 3, 6, 4, 6, 3, 4));
 var car = db.Cars.Local.Single(c => c.PlateNumber == "DEMO-BMW320");
+var listed = new[] { car }.AsQueryable().ListedForRental();
+Check("Active car and related records allow listing", listed.Any());
+car.IsUnderMaintenance = true;
+Check("Maintenance hides vehicle", !listed.Any());
+car.IsUnderMaintenance = false;
+car.Brand.IsActive = false;
+Check("Inactive brand hides vehicle", !listed.Any());
+car.Brand.IsActive = true;
+car.Category.IsActive = false;
+Check("Inactive category hides vehicle", !listed.Any());
+car.Category.IsActive = true;
+car.Branch.IsActive = false;
+Check("Inactive branch hides vehicle", !listed.Any());
+car.Branch.IsActive = true;
+car.Branch.Location.IsActive = false;
+Check("Inactive location hides vehicle", !listed.Any());
+car.Branch.Location.IsActive = true;
 car.PlateNumber = " demo- bmw320 ";
 car.Model = "Custom";
 car.ImageUrl = "/custom.jpg";
 car.IsActive = false;
+Check("Inactive vehicle is hidden", !listed.Any());
 car.Branch.ImageUrl = "";
 car.Category.ImageUrl = "";
 db.Cars.Local.Single(c => c.Model == "Egea").PlateNumber = "CUSTOM";
