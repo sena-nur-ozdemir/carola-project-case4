@@ -6,15 +6,15 @@
     int? routeId = isEdit ? Model.CarId : null;
 
     ViewData["Title"] = isEdit
-        ? "Araç Düzenle"
-        : "Yeni Araç Ekle";
+        ? "Edit Car"
+        : "Add Car";
 }
 
 <div class="page-header">
     <div>
         <h1 class="page-title">@ViewData["Title"]</h1>
         <p class="page-subtitle">
-            Araç bilgilerini, teknik özellikleri ve kiralama fiyatını yönetin.
+            Manage vehicle details, specifications and rental rates.
         </p>
     </div>
 
@@ -22,7 +22,7 @@
        asp-area="Admin"
        asp-controller="Car"
        asp-action="Index">
-        <i class="bi bi-arrow-left"></i> Listeye Dön
+        <i class="bi bi-arrow-left"></i> Back to list
     </a>
 </div>
 
@@ -40,16 +40,16 @@
 
         <div class="col-12 col-xl-8">
 
-            <!-- TEMEL BİLGİLER -->
+            <!-- BASIC INFORMATION -->
             <div class="brand-panel mb-4">
 
                 <h5 class="mb-1">
                     <i class="bi bi-car-front me-2"></i>
-                    Temel Bilgiler
+                    Basic Information
                 </h5>
 
                 <p class="car-year mb-4">
-                    Araç kimliği, marka ve model bilgileri
+                    Vehicle identification, brand and model
                 </p>
 
                 <div class="row g-3">
@@ -60,7 +60,7 @@
                         <select asp-for="BrandId"
                                 asp-items="Model.Brands"
                                 class="form-select">
-                            <option value="">Marka seçiniz</option>
+                            <option value="">Select a brand</option>
                         </select>
 
                         <span asp-validation-for="BrandId"
@@ -72,7 +72,7 @@
 
                         <input asp-for="Model"
                                class="form-control"
-                               placeholder="Örn. 320i" />
+                               placeholder="e.g. 320i" />
 
                         <span asp-validation-for="Model"
                               class="text-danger"></span>
@@ -109,7 +109,7 @@
                         <select asp-for="CategoryId"
                                 asp-items="Model.Categories"
                                 class="form-select">
-                            <option value="">Kategori seçiniz</option>
+                            <option value="">Select a category</option>
                         </select>
 
                         <span asp-validation-for="CategoryId"
@@ -122,7 +122,7 @@
                         <select asp-for="BranchId"
                                 asp-items="Model.Branches"
                                 class="form-select">
-                            <option value="">Şube seçiniz</option>
+                            <option value="">Select a branch</option>
                         </select>
 
                         <span asp-validation-for="BranchId"
@@ -132,16 +132,16 @@
                 </div>
             </div>
 
-            <!-- TEKNİK ÖZELLİKLER -->
+            <!-- SPECIFICATIONS -->
             <div class="brand-panel mb-4">
 
                 <h5 class="mb-1">
                     <i class="bi bi-gear me-2"></i>
-                    Teknik Özellikler
+                    Specifications
                 </h5>
 
                 <p class="car-year mb-4">
-                    Yakıt, vites ve kapasite bilgileri
+                    Fuel, transmission and capacity
                 </p>
 
                 <div class="row g-3">
@@ -150,11 +150,11 @@
                         <label asp-for="FuelType" class="form-label"></label>
 
                         <select asp-for="FuelType" class="form-select">
-                            <option value="">Yakıt türü seçiniz</option>
-                            <option value="Benzin">Benzin</option>
-                            <option value="Dizel">Dizel</option>
-                            <option value="Elektrik">Elektrik</option>
-                            <option value="Hibrit">Hibrit</option>
+                            <option value="">Select a fuel type</option>
+                            <option value="Benzin">Petrol</option>
+                            <option value="Dizel">Diesel</option>
+                            <option value="Elektrik">Electric</option>
+                            <option value="Hibrit">Hybrid</option>
                             <option value="LPG">LPG</option>
                         </select>
 
@@ -168,10 +168,10 @@
 
                         <select asp-for="TransmissionType"
                                 class="form-select">
-                            <option value="">Vites türü seçiniz</option>
-                            <option value="Otomatik">Otomatik</option>
-                            <option value="Manuel">Manuel</option>
-                            <option value="Yarı Otomatik">Yarı Otomatik</option>
+                            <option value="">Select a transmission</option>
+                            <option value="Otomatik">Automatic</option>
+                            <option value="Manuel">Manual</option>
+                            <option value="Yarı Otomatik">Semi-automatic</option>
                         </select>
 
                         <span asp-validation-for="TransmissionType"
@@ -218,16 +218,16 @@
                 </div>
             </div>
 
-            <!-- FİYAT VE DURUM -->
+            <!-- PRICING AND STATUS -->
             <div class="brand-panel">
 
                 <h5 class="mb-1">
                     <i class="bi bi-cash-stack me-2"></i>
-                    Fiyat ve Durum
+                    Pricing and Status
                 </h5>
 
                 <p class="car-year mb-4">
-                    Kiralama ücreti ve araç durumu
+                    Daily rate and vehicle status
                 </p>
 
                 <div class="row g-3">
@@ -247,7 +247,7 @@
 
                     <div class="col-md-6">
 
-                        <label class="form-label">Araç Durumu</label>
+                        <label class="form-label">Vehicle status</label>
 
                         @if (isEdit)
                         {
@@ -261,7 +261,7 @@
                         else
                         {
                             <div class="car-year mb-2">
-                                Yeni araç aktif olarak kaydedilecektir.
+                                New cars are active by default.
                             </div>
                         }
 
@@ -279,18 +279,18 @@
 
         </div>
 
-        <!-- ARAÇ GÖRSELİ -->
+        <!-- VEHICLE IMAGE -->
         <div class="col-12 col-xl-4">
 
             <div class="brand-panel">
 
                 <h5 class="mb-1">
                     <i class="bi bi-image me-2"></i>
-                    Araç Görseli
+                    Vehicle Image
                 </h5>
 
                 <p class="car-year mb-4">
-                    Görsel adresi ve önizleme
+                    Image URL and preview
                 </p>
 
                 <label asp-for="ImageUrl" class="form-label"></label>
@@ -306,7 +306,7 @@
                      style="background:var(--bg-dark3);border:1px solid var(--border);">
 
                     <img id="carImagePreview"
-                         alt="Araç görseli önizlemesi"
+                         alt="Vehicle image preview"
                          style="width:100%;height:180px;object-fit:contain;"
                          hidden />
 
@@ -316,7 +316,7 @@
                         <i class="bi bi-camera fs-1"></i>
 
                         <p class="car-year mt-2">
-                            Görsel adresi girerek önizleme yapabilirsiniz.
+                            Enter an image URL to see a preview.
                         </p>
 
                     </div>
@@ -328,14 +328,14 @@
             <div class="d-flex gap-2 mt-4">
 
                 <button type="submit" class="btn-accent">
-                    <i class="bi bi-check-lg"></i> Kaydet
+                    <i class="bi bi-check-lg"></i> Save
                 </button>
 
                 <a class="btn-outline"
                    asp-area="Admin"
                    asp-controller="Car"
                    asp-action="Index">
-                    İptal
+                    Cancel
                 </a>
 
             </div>

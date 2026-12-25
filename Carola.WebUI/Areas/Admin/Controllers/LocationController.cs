@@ -53,7 +53,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 await _locationService.TInsertAsync(location);
 
                 TempData["SuccessMessage"] =
-                    "Lokasyon başarıyla eklendi.";
+                    "Location added.";
 
                 return RedirectToAction(nameof(Index));
             }
@@ -110,7 +110,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 await _locationService.TUpdateAsync(location);
 
                 TempData["SuccessMessage"] =
-                    "Lokasyon güncellendi.";
+                    "Location updated.";
 
                 return RedirectToAction(nameof(Index));
             }
@@ -133,7 +133,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 await _locationService.TDeleteAsync(id);
 
                 TempData["SuccessMessage"] =
-                    "Lokasyon pasife alındı.";
+                    "Location deactivated.";
             }
             catch (InvalidOperationException ex)
             {

@@ -1,10 +1,9 @@
 ﻿@model SliderFormViewModel
-@using Carola.WebUI.Models
 @{
     bool isEdit = Model.SliderId > 0;
     string formAction = isEdit ? "Edit" : "Create";
     int? routeId = isEdit ? Model.SliderId : null;
-    ViewData["Title"] = isEdit ? "Slider Düzenle" : "Yeni Slider Ekle";
+    ViewData["Title"] = isEdit ? "Edit Slide" : "Add Slide";
     var designs = new[] {
         (Name: "Luxury · Sedan", Url: "/carola-demo/hero/luxury.webp"),
         (Name: "City · Sedan", Url: "/carola-demo/hero/city.webp"),
@@ -13,14 +12,14 @@
 }
 <div class="slider-studio">
     <div class="page-header studio-header">
-        <div><h1 class="page-title">@ViewData["Title"]</h1><p class="page-subtitle">İçeriği düzenleyin ve yayınlanmadan önce nasıl görüneceğini kontrol edin.</p></div>
-        <a class="btn-outline" asp-area="Admin" asp-controller="Slider" asp-action="Index"><i class="bi bi-arrow-left"></i> Listeye dön</a>
+        <div><h1 class="page-title">@ViewData["Title"]</h1><p class="page-subtitle">Edit and preview the slide before publishing it.</p></div>
+        <a class="btn-outline" asp-area="Admin" asp-controller="Slider" asp-action="Index"><i class="bi bi-arrow-left"></i> Back to list</a>
     </div>
     <div class="studio-editor">
         <div class="studio-editor-panel">
             <form asp-area="Admin" asp-controller="Slider" asp-action="@formAction" asp-route-id="@routeId" method="post" data-slider-editor>
                 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                <h2>Slider içeriği</h2>
+                <h2>Slide Content</h2>
                 <div class="row g-3">
                     <div class="col-md-9">
                         <label asp-for="Title" class="form-label"></label>
@@ -41,7 +40,7 @@
                         <label asp-for="ImageUrl" class="form-label"></label>
                         <input asp-for="ImageUrl" class="form-control" placeholder="/carola-demo/hero/luxury.webp" />
                         <span asp-validation-for="ImageUrl" class="text-danger"></span>
-                        <small class="studio-help">Yerel görsel yolu veya HTTPS bağlantısı. Önerilen oran 16:9.</small>
+                        <small class="studio-help">Enter a local image path or HTTPS URL. A 16:9 image works best.</small>
                     </div>
                     <div class="col-md-6">
                         <label asp-for="ButtonText" class="form-label"></label>
@@ -54,29 +53,29 @@
                         <span asp-validation-for="ButtonUrl" class="text-danger"></span>
                     </div>
                     <div class="col-12">
-                        <div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Yayında (aktif)</label></div>
+                        <div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Published</label></div>
                     </div>
                 </div>
                 <div class="studio-actions mt-4">
-                    <button type="submit" class="btn-accent"><i class="bi bi-check-lg"></i> Kaydet</button>
-                    <a class="btn-outline" asp-area="Admin" asp-controller="Slider" asp-action="Index">İptal</a>
+                    <button type="submit" class="btn-accent"><i class="bi bi-check-lg"></i> Save</button>
+                    <a class="btn-outline" asp-area="Admin" asp-controller="Slider" asp-action="Index">Cancel</a>
                 </div>
             </form>
         </div>
         <aside class="studio-preview-panel">
-            <div class="studio-section-heading"><h2>Canlı önizleme</h2><span data-preview-status>@(Model.IsActive ? "Yayında" : "Pasif")</span></div>
+            <div class="studio-section-heading"><h2>Live Preview</h2><span data-preview-status>@(Model.IsActive ? "Published" : "Inactive")</span></div>
             <div class="studio-slide studio-preview">
                 <img data-preview-image src="@PublicImage.Url(Model.ImageUrl)" alt="" hidden="@(PublicImage.Url(Model.ImageUrl) is null ? "hidden" : null)" />
                 <div class="studio-slide-shade"></div>
                 <div class="studio-slide-copy">
                     <span>Carola · Car rental</span>
-                    <strong data-preview-title>@(string.IsNullOrWhiteSpace(Model.Title) ? "Slider başlığı" : Model.Title)</strong>
+                    <strong data-preview-title>@(string.IsNullOrWhiteSpace(Model.Title) ? "Slide title" : Model.Title)</strong>
                     <p data-preview-description>@Model.Description</p>
                     <span class="studio-demo-cta" data-preview-button hidden="@(string.IsNullOrWhiteSpace(Model.ButtonText) || string.IsNullOrWhiteSpace(Model.ButtonUrl) ? "hidden" : null)"><span data-preview-button-text>@Model.ButtonText</span> <i class="bi bi-arrow-right"></i></span>
                 </div>
             </div>
-            <p class="studio-help">Önizleme yaklaşık masaüstü görünümüdür; kaydedilmeden ana sayfayı değiştirmez.</p>
-            <h2 class="studio-library-heading">Hazır portföy görselleri</h2>
+            <p class="studio-help">This preview approximates the desktop layout. Save your changes to update the homepage.</p>
+            <h2 class="studio-library-heading">Image Library</h2>
             <div class="studio-gallery">
                 @foreach (var design in designs)
                 {

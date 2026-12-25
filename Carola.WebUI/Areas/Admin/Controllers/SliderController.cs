@@ -39,12 +39,12 @@ namespace Carola.WebUI.Areas.Admin.Controllers
             try
             {
                 var result = await _demoContent.TApplyPortfolioImagesAsync(cancellationToken);
-                TempData["SuccessMessage"] = $"Portföy görselleri: {result.SlidersUpdated} slider ve {result.CategoriesUpdated} kategori güncellendi. Diğer kayıtlar değişmedi.";
+                TempData["SuccessMessage"] = $"Portfolio images applied. Slides updated: {result.SlidersUpdated}. Categories updated: {result.CategoriesUpdated}. Other records were unchanged.";
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 _logger.LogWarning("Portfolio image update failed: {Type}", ex.GetType().Name);
-                TempData["ErrorMessage"] = "Görseller güncellenemedi. Veritabanı bağlantısını kontrol edin.";
+                TempData["ErrorMessage"] = "Unable to update images. Check the database connection.";
             }
             return RedirectToAction(nameof(Index));
         }
@@ -68,7 +68,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
             {
                 await _sliderService.TInsertAsync(ToEntity(form));
 
-                TempData["SuccessMessage"] = "Slider başarıyla eklendi.";
+                TempData["SuccessMessage"] = "Slide added.";
                 return RedirectToAction(nameof(Index));
             }
             catch (InvalidOperationException ex)
@@ -116,7 +116,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
             {
                 await _sliderService.TUpdateAsync(ToEntity(form));
 
-                TempData["SuccessMessage"] = "Slider güncellendi.";
+                TempData["SuccessMessage"] = "Slide updated.";
                 return RedirectToAction(nameof(Index));
             }
             catch (InvalidOperationException ex)
@@ -136,7 +136,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
             try
             {
                 await _sliderService.TDeleteAsync(id);
-                TempData["SuccessMessage"] = "Slider pasife alındı.";
+                TempData["SuccessMessage"] = "Slide deactivated.";
             }
             catch (InvalidOperationException ex)
             {

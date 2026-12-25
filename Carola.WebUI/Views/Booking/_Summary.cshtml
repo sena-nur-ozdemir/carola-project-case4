@@ -2,14 +2,22 @@
 <div class="booking-panel booking-summary">
     <partial name="_PublicImage" model='@(new PublicImageViewModel(Model.Car.ImageUrl, Model.Car.Brand.BrandName + " " + Model.Car.Model))' />
     <h3>@Model.Car.Brand.BrandName @Model.Car.Model</h3>
-    <div class="booking-hint">@Model.Car.Branch.BranchName — @Model.Car.Branch.Location.City</div>
-    <div class="summary-line"><span>Daily rate</span><strong>₺@((Model.Quote?.DailyPrice ?? Model.Car.DailyPrice).ToString("N2"))</strong></div>
+    <div class="booking-hint">@EnglishDisplay.BranchName(Model.Car.Branch.BranchName) — @Model.Car.Branch.Location.City</div>
+    <div class="summary-line"><span>Daily rate</span><strong id="dailyRate">₺@((Model.Quote?.DailyPrice ?? Model.Car.DailyPrice).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</strong></div>
     @if (Model.Quote is { } q)
     {
         <div class="summary-line"><span>Pickup</span><strong>@q.PickupDate.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</strong></div>
         <div class="summary-line"><span>Return</span><strong>@q.ReturnDate.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</strong></div>
         <div class="summary-line"><span>Duration</span><strong>@q.Days @(q.Days == 1 ? "day" : "days")</strong></div>
-        <div class="summary-line total"><span>Total</span><span>₺@q.TotalPrice.ToString("N2")</span></div>
+        <div id="couponBreakdown" hidden="@(!q.DiscountAmount.HasValue)">
+            <div class="summary-line"><span>Original total</span><strong id="originalTotal">₺@q.OriginalTotal.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</strong></div>
+            <div class="summary-line text-success"><span>Coupon discount</span><strong id="discountAmount">−₺@q.DiscountAmount?.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</strong></div>
+        </div>
+        <div class="summary-line total"><span id="totalLabel">@(q.DiscountAmount.HasValue ? "Discounted total" : "Total")</span><span id="rentalTotal">₺@q.TotalPrice.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</span></div>
+        @if (q.DiscountAmount.HasValue)
+        {
+            <p class="booking-hint">If this request is rejected or cancelled, the coupon can be used again while it remains active and unexpired.</p>
+        }
         <p class="booking-hint">No payment is collected at this stage. Your request will be reviewed by our team.</p>
     }
     else

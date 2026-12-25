@@ -31,7 +31,7 @@ namespace Carola.DataAccessLayer.Concrete
             var entity = await _context.Set<T>().FindAsync(id);
 
             if (entity == null)
-                throw new InvalidOperationException("Kayıt bulunamadı.");
+                throw new InvalidOperationException("Record not found.");
 
             _context.Set<T>().Remove(entity);
             await _context.SaveChangesAsync();

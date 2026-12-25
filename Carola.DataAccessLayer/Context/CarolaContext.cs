@@ -1,5 +1,6 @@
 ﻿
 using Carola.EntityLayer.Entities;
+using Carola.EntityLayer.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace Carola.DataAccessLayer.Context
@@ -68,6 +69,29 @@ namespace Carola.DataAccessLayer.Context
             modelBuilder.Entity<Reservation>()
                 .Property(x => x.TotalPrice)
                 .HasPrecision(12, 2);
+
+            modelBuilder.Entity<Reservation>()
+                .Property(x => x.DiscountAmount)
+                .HasPrecision(12, 2);
+
+            modelBuilder.Entity<Reservation>()
+                .HasOne(x => x.AppliedCoupon)
+                .WithMany()
+                .HasForeignKey(x => x.AppliedCouponId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Pending, Approved and Completed hold the code. Keep cancelled/rejected history.
+            modelBuilder.Entity<Reservation>()
+                .HasIndex(x => x.AppliedCouponId)
+                .IsUnique()
+                .HasFilter($"[AppliedCouponId] IS NOT NULL AND [Status] IN ({(int)ReservationStatus.Pending}, " +
+                    $"{(int)ReservationStatus.Approved}, {(int)ReservationStatus.Completed})");
+
+            modelBuilder.Entity<Reservation>()
+                .ToTable(t => t.HasCheckConstraint("CK_Reservations_CouponDiscount",
+                    "([AppliedCouponId] IS NULL AND [DiscountAmount] IS NULL) OR " +
+                    "([AppliedCouponId] IS NOT NULL AND [DiscountAmount] IS NOT NULL " +
+                    "AND [DiscountAmount] > 0 AND [TotalPrice] >= 0)"));
 
             // LOCATION -> BRANCH
             modelBuilder.Entity<Branch>()

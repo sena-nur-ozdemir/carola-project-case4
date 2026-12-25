@@ -53,7 +53,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 await _categoryService.TInsertAsync(category);
 
                 TempData["SuccessMessage"] =
-                    "Kategori başarıyla eklendi.";
+                    "Category added.";
 
                 return RedirectToAction(nameof(Index));
             }
@@ -112,7 +112,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 await _categoryService.TUpdateAsync(category);
 
                 TempData["SuccessMessage"] =
-                    "Kategori güncellendi.";
+                    "Category updated.";
 
                 return RedirectToAction(nameof(Index));
             }
@@ -137,7 +137,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 await _categoryService.TDeleteAsync(id);
 
                 TempData["SuccessMessage"] =
-                    "Kategori pasife alındı.";
+                    "Category deactivated.";
             }
             catch (InvalidOperationException ex)
             {

@@ -20,10 +20,10 @@ public sealed class ReservationManager : IReservationService
         return (pickup, dropoff);
     }
 
-    public Task<ReservationQuote> TGetQuoteAsync(int carId, DateTime pickup, DateTime dropoff)
+    public Task<ReservationQuote> TGetQuoteAsync(int carId, DateTime pickup, DateTime dropoff, CouponClaim? coupon = null)
     {
         var dates = ValidateDates(carId, pickup, dropoff);
-        return _dal.GetQuoteAsync(carId, dates.Pickup, dates.Dropoff);
+        return _dal.GetQuoteAsync(carId, dates.Pickup, dates.Dropoff, coupon);
     }
 
     public Task<int> TCreatePendingAsync(ReservationRequest request)
@@ -65,17 +65,17 @@ public sealed class ReservationManager : IReservationService
     public Task<ReservationPage> TGetPageAsync(ReservationStatus? status, int page)
     {
         if (status.HasValue && !Enum.IsDefined(status.Value))
-            throw new InvalidOperationException("Geçersiz durum.");
+            throw new InvalidOperationException("Invalid booking status.");
         return _dal.GetPageAsync(status, page);
     }
 
-    public Task TReviewAsync(int id, ReservationStatus target, string? note)
+    public Task TReviewAsync(int id, ReservationStatus expectedStatus, ReservationStatus target, string? note)
     {
         note = note?.Trim();
-        if (id <= 0 || !Enum.IsDefined(target) || note?.Length > 500)
-            throw new InvalidOperationException("Geçersiz rezervasyon veya not.");
+        if (id <= 0 || !Enum.IsDefined(expectedStatus) || !Enum.IsDefined(target) || note?.Length > 500)
+            throw new InvalidOperationException("Invalid booking or admin note.");
         if (target == ReservationStatus.Rejected && string.IsNullOrWhiteSpace(note))
-            throw new InvalidOperationException("Reddetme nedenini yazınız.");
-        return _dal.ReviewAsync(id, target, note);
+            throw new InvalidOperationException("Enter a reason for rejecting this booking.");
+        return _dal.ReviewAsync(id, expectedStatus, target, note);
     }
 }

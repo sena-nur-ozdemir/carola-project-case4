@@ -7,6 +7,7 @@ using Carola.BusinessLayer.Abstract;
 using Carola.EntityLayer.Entities;
 using Carola.EntityLayer.Enums;
 using Carola.EntityLayer.Models;
+using Carola.WebUI.Models;
 
 namespace Carola.WebUI.Services;
 
@@ -34,26 +35,26 @@ public sealed class ReservationOfferMailSender : IReservationOfferSender
         bool preview = _environment.IsDevelopment() &&
             string.Equals(Mode, "Preview", StringComparison.OrdinalIgnoreCase);
         if (!preview && !IsLiveDelivery)
-            return new(OfferEmailStatus.Failed, "E-posta modu kapalı veya hatalı. OfferMail ayarlarını kontrol edin.");
+            return new(OfferEmailStatus.Failed, "Email delivery is disabled or misconfigured. Check the OfferMail settings.");
 
         if (!MailAddress.TryCreate(r.Customer.Email, out var recipient) ||
             !recipient.Address.Equals(r.Customer.Email, StringComparison.OrdinalIgnoreCase))
-            return new(OfferEmailStatus.Failed, "Müşteri e-posta adresi geçersiz.");
+            return new(OfferEmailStatus.Failed, "The customer email address is invalid.");
 
         if (!preview && recipient.Host.EndsWith(".invalid", StringComparison.OrdinalIgnoreCase))
-            return new(OfferEmailStatus.Skipped, "Sahte test adresine gerçek e-posta gönderilmedi.");
+            return new(OfferEmailStatus.Skipped, "No email was sent to the test address.");
 
         var coupon = r.OfferCoupon;
-        if (coupon == null || !coupon.IsActive || coupon.ValidUntil <= DateTime.UtcNow)
-            return new(OfferEmailStatus.Failed, "Aktif teklif kuponu bulunamadı.");
+        if (r.Status != ReservationStatus.Approved || coupon == null || !coupon.IsValidAt(DateTime.UtcNow))
+            return new(OfferEmailStatus.Failed, "No active coupon was found for this offer.");
 
         var imagePath = Path.Combine(_environment.WebRootPath, "carola-offers", "coupon-30.png");
         if (!File.Exists(imagePath))
-            return new(OfferEmailStatus.Failed, "Kupon görseli bulunamadı.");
+            return new(OfferEmailStatus.Failed, "The coupon image could not be found.");
 
         string? from = preview ? "no-reply@carola.example.invalid" : _configuration["OfferMail:From"];
         if (string.IsNullOrWhiteSpace(from) || !MailAddress.TryCreate(from, out var sender))
-            return new(OfferEmailStatus.Failed, "Gönderen e-posta ayarı eksik.");
+            return new(OfferEmailStatus.Failed, "The sender email address is missing or invalid.");
 
         string? host = _configuration["OfferMail:Host"];
         string? username = _configuration["OfferMail:Username"];
@@ -64,7 +65,7 @@ public sealed class ReservationOfferMailSender : IReservationOfferSender
              string.IsNullOrWhiteSpace(password) ||
              (_configuration["OfferMail:Port"] is string configuredPort &&
               (!int.TryParse(configuredPort, out port) || port < 1 || port > 65535))))
-            return new(OfferEmailStatus.Failed, "SMTP ayarları eksik veya geçersiz.");
+            return new(OfferEmailStatus.Failed, "The SMTP settings are missing or invalid.");
 
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         try
@@ -122,7 +123,7 @@ public sealed class ReservationOfferMailSender : IReservationOfferSender
             _logger.LogWarning("Offer delivery failed for reservation {ReservationId}: {ErrorType}",
                 r.ReservationId, ex.GetType().Name);
             return new(OfferEmailStatus.Failed,
-                "Teklif gönderilemedi. E-posta ayarlarını ve bağlantıyı kontrol edin.");
+                "Unable to send the offer. Check the email settings and connection.");
         }
     }
 
@@ -136,26 +137,37 @@ public sealed class ReservationOfferMailSender : IReservationOfferSender
 
     private static string Vehicle(Reservation r) => $"{r.Car.Brand.BrandName} {r.Car.Model} ({r.Car.ModelYear})";
 
-    private static string Location(Branch branch) => $"{branch.BranchName} — {branch.Location.City}";
+    private static string Location(Branch branch) => $"{EnglishDisplay.BranchName(branch.BranchName)} — {branch.Location.City}";
+
+    private static string Duration(Reservation r)
+    {
+        int days = (r.ReturnDate.Date - r.PickupDate.Date).Days;
+        return days == 1 ? "1 day" : $"{days} days";
+    }
+
+    private static string DiscountSummary(Reservation r) => r.DiscountAmount is decimal amount
+        ? $"Original total: {Money(r.TotalPrice + amount)} · Coupon discount: −{Money(amount)}"
+        : "";
 
     private static string RenderText(Reservation r, Coupon coupon) => $"""
         CAROLA | Booking confirmed
         Hello {r.Customer.FirstName},
         Your rental request #{r.ReservationId} has been approved.
         Vehicle: {Vehicle(r)}
-        {r.Car.TransmissionType} | {r.Car.FuelType} | {r.Car.SeatCount} seats
+        {PublicImage.Transmission(r.Car.TransmissionType)} | {PublicImage.Fuel(r.Car.FuelType)} | {r.Car.SeatCount} {(r.Car.SeatCount == 1 ? "seat" : "seats")}
         Pickup: {Date(r.PickupDate)} — {Location(r.PickupBranch)}
         Return: {Date(r.ReturnDate)} — {Location(r.ReturnBranch)}
-        Duration: {(r.ReturnDate.Date - r.PickupDate.Date).Days} days
+        Duration: {Duration(r)}
         Daily rate: {Money(r.DailyPriceSnapshot)}
+        {DiscountSummary(r)}
         Total rental price: {Money(r.TotalPrice)}
         No payment has been collected online.
 
         Your next rental offer: {coupon.DiscountPercent:0}% off
         Coupon code: {coupon.Code}
-        Offer valid through {Date(coupon.ValidUntil)} (UTC).
-        Present this code when arranging your next rental. It does not change
-        the total of this confirmed booking. Redemption is subject to confirmation.
+        Offer valid until {coupon.ValidUntil.ToString("dd MMM yyyy HH:mm:ss", CultureInfo.InvariantCulture)} UTC.
+        Enter this single-use code on the booking page with the same email and driver details.
+        This offer does not change the total of this confirmed booking.
         Thank you for choosing Carola.
         """;
 
@@ -174,11 +186,12 @@ public sealed class ReservationOfferMailSender : IReservationOfferSender
           <p style="font-size:16px;line-height:1.6">Hello {{H(r.Customer.FirstName)}}, your rental request has been approved. Here is your booking offer.</p>
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f6f6;border-radius:8px;font-size:14px">
             <tr><td colspan="2" style="padding:18px 16px 8px;font-size:21px;font-weight:bold">{{H(Vehicle(r))}}</td></tr>
-            <tr><td colspan="2" style="padding:0 16px 16px;color:#666">{{H(r.Car.TransmissionType)}} · {{H(r.Car.FuelType)}} · {{r.Car.SeatCount}} seats</td></tr>
+            <tr><td colspan="2" style="padding:0 16px 16px;color:#666">{{H(PublicImage.Transmission(r.Car.TransmissionType))}} · {{H(PublicImage.Fuel(r.Car.FuelType))}} · {{r.Car.SeatCount}} {{(r.Car.SeatCount == 1 ? "seat" : "seats")}}</td></tr>
             <tr><td style="padding:12px 16px;border-top:1px solid #dedede">Pickup</td><td align="right" style="padding:12px 16px;border-top:1px solid #dedede"><strong>{{Date(r.PickupDate)}}</strong><br>{{H(Location(r.PickupBranch))}}</td></tr>
             <tr><td style="padding:12px 16px;border-top:1px solid #dedede">Return</td><td align="right" style="padding:12px 16px;border-top:1px solid #dedede"><strong>{{Date(r.ReturnDate)}}</strong><br>{{H(Location(r.ReturnBranch))}}</td></tr>
-            <tr><td style="padding:12px 16px;border-top:1px solid #dedede">Duration</td><td align="right" style="padding:12px 16px;border-top:1px solid #dedede">{{(r.ReturnDate.Date - r.PickupDate.Date).Days}} days</td></tr>
+            <tr><td style="padding:12px 16px;border-top:1px solid #dedede">Duration</td><td align="right" style="padding:12px 16px;border-top:1px solid #dedede">{{Duration(r)}}</td></tr>
             <tr><td style="padding:12px 16px;border-top:1px solid #dedede">Daily rate</td><td align="right" style="padding:12px 16px;border-top:1px solid #dedede">{{Money(r.DailyPriceSnapshot)}}</td></tr>
+            {{(r.DiscountAmount.HasValue ? $"<tr><td colspan='2' style='padding:12px 16px'>{H(DiscountSummary(r))}</td></tr>" : "")}}
             <tr><td style="padding:16px;border-top:1px solid #dedede;font-weight:bold">Rental total</td><td align="right" style="padding:16px;border-top:1px solid #dedede;color:#eb263a;font-size:21px;font-weight:bold">{{Money(r.TotalPrice)}}</td></tr>
           </table>
           <p style="font-size:13px;color:#666;line-height:1.5">No payment has been collected online.</p>
@@ -187,9 +200,9 @@ public sealed class ReservationOfferMailSender : IReservationOfferSender
           <div style="text-align:center;padding:18px 8px;background:#f6f6f6;border-radius:8px;margin-top:12px">
             <div style="font-size:12px;color:#666;font-weight:bold">YOUR OFFER CODE</div>
             <div style="font-family:monospace;font-size:16px;font-weight:bold;overflow-wrap:anywhere;word-break:break-all;margin:10px 0;color:#151515">{{H(coupon.Code)}}</div>
-            <div style="font-size:12px;color:#666">Valid through {{Date(coupon.ValidUntil)}} (UTC)</div>
+            <div style="font-size:12px;color:#666">Valid until {{coupon.ValidUntil.ToString("dd MMM yyyy HH:mm:ss", CultureInfo.InvariantCulture)}} UTC</div>
           </div>
-          <p style="font-size:13px;color:#666;line-height:1.5">Present this code when arranging your next rental for {{coupon.DiscountPercent:0}}% off, subject to confirmation. It does not reduce the total of this booking.</p>
+          <p style="font-size:13px;color:#666;line-height:1.5">Enter this single-use code on the booking page with the same email and driver details for {{coupon.DiscountPercent:0}}% off your next rental. It does not reduce the total of this booking.</p>
         </td></tr>
         <tr><td style="background:#151515;color:#dedede;padding:20px 28px;font-size:13px;line-height:1.5;border-radius:0 0 12px 12px">Carola · Thank you for choosing us.</td></tr>
         </table></td></tr></table>

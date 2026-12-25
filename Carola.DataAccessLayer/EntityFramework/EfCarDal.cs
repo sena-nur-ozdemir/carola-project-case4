@@ -3,7 +3,6 @@ using Carola.DataAccessLayer.Concrete;
 using Carola.DataAccessLayer.Context;
 using Carola.EntityLayer.Entities;
 using Carola.EntityLayer.Models;
-using Carola.EntityLayer.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace Carola.DataAccessLayer.EntityFramework
@@ -54,11 +53,8 @@ namespace Carola.DataAccessLayer.EntityFramework
 
             if (filter.PickupDate is DateTime pickup && filter.ReturnDate is DateTime dropoff)
             {
-                // Half-open intervals [pickup, return): adjacent rentals don't overlap.
-                query = query.Where(c => !_context.Reservations.Any(r =>
-                    r.CarId == c.CarId &&
-                    (r.Status == ReservationStatus.Pending || r.Status == ReservationStatus.Approved) &&
-                    r.PickupDate < dropoff && pickup < r.ReturnDate));
+                var conflicts = _context.Reservations.Overlapping(pickup, dropoff);
+                query = query.Where(c => !conflicts.Any(r => r.CarId == c.CarId));
             }
 
             int count = await query.CountAsync();

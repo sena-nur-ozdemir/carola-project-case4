@@ -48,10 +48,14 @@ namespace Carola.BusinessLayer.Concrete
                 throw new InvalidOperationException("Please enter a valid price range.");
             if (query.PickupDate.HasValue != query.ReturnDate.HasValue)
                 throw new InvalidOperationException("Select both pickup and return dates.");
-            if (query.PickupDate.HasValue &&
-                (query.PickupDate.Value.Date < DateTime.Today ||
-                 query.ReturnDate!.Value <= query.PickupDate.Value))
-                throw new InvalidOperationException("Return must be after pickup, and pickup cannot be in the past.");
+            if (query.PickupDate is DateTime pickup && query.ReturnDate is DateTime dropoff)
+            {
+                // The booking flow rents by calendar day, including when a URL contains a time.
+                query.PickupDate = pickup.Date;
+                query.ReturnDate = dropoff.Date;
+                if (pickup.Date < DateTime.Today || dropoff.Date <= pickup.Date)
+                    throw new InvalidOperationException("Return must be after pickup, and pickup cannot be in the past.");
+            }
             return _carDal.SearchAsync(query);
         }
 
@@ -71,7 +75,7 @@ namespace Carola.BusinessLayer.Concrete
 
             if (car == null)
                 throw new InvalidOperationException(
-                    "Araç bulunamadı.");
+                    "Car not found.");
 
             await ValidateCarAsync(entity);
 
@@ -100,7 +104,7 @@ namespace Carola.BusinessLayer.Concrete
 
             if (car == null)
                 throw new InvalidOperationException(
-                    "Araç bulunamadı.");
+                    "Car not found.");
 
             car.IsActive = false;
 
@@ -112,18 +116,18 @@ namespace Carola.BusinessLayer.Concrete
             // Model kontrolü
             if (string.IsNullOrWhiteSpace(entity.Model))
                 throw new InvalidOperationException(
-                    "Araç modeli boş olamaz.");
+                    "Enter the car model.");
 
             entity.Model = entity.Model.Trim();
 
             if (entity.Model.Length > 100)
                 throw new InvalidOperationException(
-                    "Araç modeli en fazla 100 karakter olabilir.");
+                    "The car model cannot exceed 100 characters.");
 
             // Plaka kontrolü
             if (string.IsNullOrWhiteSpace(entity.PlateNumber))
                 throw new InvalidOperationException(
-                    "Plaka boş olamaz.");
+                    "Enter the registration number.");
 
             entity.PlateNumber = string.Concat(
                 entity.PlateNumber.Where(
@@ -132,7 +136,7 @@ namespace Carola.BusinessLayer.Concrete
 
             if (entity.PlateNumber.Length > 20)
                 throw new InvalidOperationException(
-                    "Plaka en fazla 20 karakter olabilir.");
+                    "The registration number cannot exceed 20 characters.");
 
             bool plateExists = await _carDal.ExistsByPlateAsync(
                 entity.PlateNumber,
@@ -140,40 +144,40 @@ namespace Carola.BusinessLayer.Concrete
 
             if (plateExists)
                 throw new InvalidOperationException(
-                    "Bu plakaya sahip bir araç zaten mevcut.");
+                    "A car with this registration number already exists.");
 
             // Model yılı kontrolü
             if (entity.ModelYear < 1900 ||
                 entity.ModelYear > DateTime.Now.Year + 1)
                 throw new InvalidOperationException(
-                    "Geçerli bir model yılı giriniz.");
+                    "Enter a valid model year.");
 
             // Fiyat kontrolü
             if (entity.DailyPrice < 0.01m ||
                 entity.DailyPrice > 9999999999.99m)
                 throw new InvalidOperationException(
-                    "Geçerli bir günlük kiralama ücreti giriniz.");
+                    "Enter a valid daily rate.");
 
             // Kapasite ve kilometre kontrolü
             if (entity.SeatCount <= 0)
                 throw new InvalidOperationException(
-                    "Koltuk sayısı sıfırdan büyük olmalıdır.");
+                    "Enter at least one seat.");
 
             if (entity.LuggageCapacity < 0)
                 throw new InvalidOperationException(
-                    "Bagaj kapasitesi negatif olamaz.");
+                    "Luggage capacity cannot be negative.");
 
             if (entity.Mileage < 0)
                 throw new InvalidOperationException(
-                    "Kilometre negatif olamaz.");
+                    "Mileage cannot be negative.");
 
             if (string.IsNullOrWhiteSpace(entity.FuelType))
                 throw new InvalidOperationException(
-                    "Yakıt türü seçilmelidir.");
+                    "Select a fuel type.");
 
             if (string.IsNullOrWhiteSpace(entity.TransmissionType))
                 throw new InvalidOperationException(
-                    "Vites türü seçilmelidir.");
+                    "Select a transmission.");
 
             // Marka kontrolü
             var brand = await _brandDal.GetByIdAsync(
@@ -181,11 +185,11 @@ namespace Carola.BusinessLayer.Concrete
 
             if (brand == null)
                 throw new InvalidOperationException(
-                    "Seçilen marka bulunamadı.");
+                    "The selected brand was not found.");
 
             if (entity.IsActive && !brand.IsActive)
                 throw new InvalidOperationException(
-                    "Pasif markaya aktif araç eklenemez.");
+                    "An active car requires an active brand.");
 
             // Kategori kontrolü
             var category = await _categoryDal.GetByIdAsync(
@@ -193,11 +197,11 @@ namespace Carola.BusinessLayer.Concrete
 
             if (category == null)
                 throw new InvalidOperationException(
-                    "Seçilen kategori bulunamadı.");
+                    "The selected category was not found.");
 
             if (entity.IsActive && !category.IsActive)
                 throw new InvalidOperationException(
-                    "Pasif kategoriye aktif araç eklenemez.");
+                    "An active car requires an active category.");
 
             // Şube kontrolü
             var branch = await _branchDal.GetByIdAsync(
@@ -205,11 +209,11 @@ namespace Carola.BusinessLayer.Concrete
 
             if (branch == null)
                 throw new InvalidOperationException(
-                    "Seçilen şube bulunamadı.");
+                    "The selected branch was not found.");
 
             if (entity.IsActive && !branch.IsActive)
                 throw new InvalidOperationException(
-                    "Pasif şubeye aktif araç eklenemez.");
+                    "An active car requires an active branch.");
         }
     }
 }

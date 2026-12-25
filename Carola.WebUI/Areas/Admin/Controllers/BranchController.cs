@@ -70,7 +70,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 await _branchService.TInsertAsync(branch);
 
                 TempData["SuccessMessage"] =
-                    "Şube başarıyla eklendi.";
+                    "Branch added.";
 
                 return RedirectToAction(nameof(Index));
             }
@@ -144,7 +144,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 await _branchService.TUpdateAsync(branch);
 
                 TempData["SuccessMessage"] =
-                    "Şube başarıyla güncellendi.";
+                    "Branch updated.";
 
                 return RedirectToAction(nameof(Index));
             }
@@ -170,7 +170,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 await _branchService.TDeleteAsync(id);
 
                 TempData["SuccessMessage"] =
-                    "Şube pasife alındı.";
+                    "Branch deactivated.";
             }
             catch (InvalidOperationException ex)
             {
@@ -196,7 +196,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 {
                     Value = x.LocationId.ToString(),
                     Text = x.City + " - " + x.LocationName
-                        + (x.IsActive ? "" : " (Pasif)"),
+                        + (x.IsActive ? "" : " (Inactive)"),
                     Selected = x.LocationId == model.LocationId
                 })
                 .ToList();

@@ -3,26 +3,26 @@
     bool isEdit = Model.BrandId > 0;
     string formAction = isEdit ? "Edit" : "Create";
     int? routeId = isEdit ? Model.BrandId : null;
-    ViewData["Title"] = isEdit ? "Marka Düzenle" : "Yeni Marka Ekle";
+    ViewData["Title"] = isEdit ? "Edit Brand" : "Add Brand";
 }
 <div class="page-header">
     <div>
         <h1 class="page-title">@ViewData["Title"]</h1>
-        <p class="page-subtitle">Marka bilgilerini aşağıdaki formdan yönet.</p>
+        <p class="page-subtitle">Manage the brand details below.</p>
     </div>
-    <a class="btn-outline" asp-area="Admin" asp-controller="Brand" asp-action="Index"><i class="bi bi-arrow-left"></i> Listeye Dön</a>
+    <a class="btn-outline" asp-area="Admin" asp-controller="Brand" asp-action="Index"><i class="bi bi-arrow-left"></i> Back to list</a>
 </div>
 <div class="brand-panel">
     <form asp-area="Admin" asp-controller="Brand" asp-action="@formAction" asp-route-id="@routeId" method="post">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
         <div class="mb-3">
             <label asp-for="BrandName" class="form-label"></label>
-            <input asp-for="BrandName" class="form-control" placeholder="Örn. BMW" />
+            <input asp-for="BrandName" class="form-control" placeholder="e.g. BMW" />
             <span asp-validation-for="BrandName" class="text-danger"></span>
         </div>
         <div class="mb-3">
             <label asp-for="Country" class="form-label"></label>
-            <input asp-for="Country" class="form-control" placeholder="Örn. Almanya" />
+            <input asp-for="Country" class="form-control" placeholder="e.g. Germany" />
             <span asp-validation-for="Country" class="text-danger"></span>
         </div>
         <div class="mb-3">
@@ -42,8 +42,8 @@
             </div>
         }
         <div class="d-flex gap-2 mt-4">
-            <button type="submit" class="btn-accent"><i class="bi bi-check-lg"></i> Kaydet</button>
-            <a class="btn-outline" asp-area="Admin" asp-controller="Brand" asp-action="Index">İptal</a>
+            <button type="submit" class="btn-accent"><i class="bi bi-check-lg"></i> Save</button>
+            <a class="btn-outline" asp-area="Admin" asp-controller="Brand" asp-action="Index">Cancel</a>
         </div>
     </form>
 </div>

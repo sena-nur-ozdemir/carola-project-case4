@@ -9,39 +9,39 @@ namespace Carola.WebUI.Areas.Admin.Models
     {
         public int BranchId { get; set; }
 
-        [Required(ErrorMessage = "Şube adı zorunludur.")]
+        [Required(ErrorMessage = "Enter a branch name.")]
         [StringLength(150, MinimumLength = 2,
-            ErrorMessage = "Şube adı 2-150 karakter arasında olmalıdır.")]
-        [Display(Name = "Şube adı")]
+            ErrorMessage = "The branch name must be between 2 and 150 characters.")]
+        [Display(Name = "Branch name")]
         public string BranchName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Adres zorunludur.")]
+        [Required(ErrorMessage = "Enter the branch address.")]
         [StringLength(500)]
-        [Display(Name = "Adres")]
+        [Display(Name = "Address")]
         public string Address { get; set; } = string.Empty;
 
         [StringLength(30)]
-        [Display(Name = "Telefon")]
+        [Display(Name = "Phone")]
         public string? Phone { get; set; }
 
         [StringLength(500)]
         [RegularExpression(@"^(https?://[^\s]+|/(?!/)[a-zA-Z0-9_./%-]+)$",
-            ErrorMessage = "Geçerli bir görsel adresi giriniz.")]
-        [Display(Name = "Şube görseli")]
+            ErrorMessage = "Enter a valid image URL.")]
+        [Display(Name = "Branch image URL")]
         public string? ImageUrl { get; set; }
 
         [Range(1, int.MaxValue,
-            ErrorMessage = "Lokasyon seçilmelidir.")]
-        [Display(Name = "Lokasyon")]
+            ErrorMessage = "Select a location.")]
+        [Display(Name = "Location")]
         public int LocationId { get; set; }
 
-        [Display(Name = "Havalimanı şubesi")]
+        [Display(Name = "Airport branch")]
         public bool IsAirportBranch { get; set; }
 
-        [Display(Name = "Ana sayfada öne çıkar")]
+        [Display(Name = "Feature on homepage")]
         public bool IsFeatured { get; set; }
 
-        [Display(Name = "Aktif")]
+        [Display(Name = "Active")]
         public bool IsActive { get; set; } = true;
 
         [BindNever]

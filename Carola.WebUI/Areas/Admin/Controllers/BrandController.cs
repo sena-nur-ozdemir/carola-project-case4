@@ -47,7 +47,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
             try
             {
                 await _brandService.TInsertAsync(brand);
-                TempData["SuccessMessage"] = "Marka başarıyla eklendi.";
+                TempData["SuccessMessage"] = "Brand added.";
                 return RedirectToAction(nameof(Index));
             }
             catch (InvalidOperationException ex)
@@ -96,7 +96,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
             try
             {
                 await _brandService.TUpdateAsync(brand);
-                TempData["SuccessMessage"] = "Marka güncellendi.";
+                TempData["SuccessMessage"] = "Brand updated.";
                 return RedirectToAction(nameof(Index));
             }
             catch (InvalidOperationException ex)
@@ -114,7 +114,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
             try
             {
                 await _brandService.TDeleteAsync(id);
-                TempData["SuccessMessage"] = "Marka pasife alındı.";
+                TempData["SuccessMessage"] = "Brand deactivated.";
             }
             catch (InvalidOperationException ex)
             {

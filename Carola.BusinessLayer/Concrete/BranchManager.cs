@@ -43,7 +43,7 @@ namespace Carola.BusinessLayer.Concrete
 
             if (branch == null)
                 throw new InvalidOperationException(
-                    "Şube bulunamadı.");
+                    "Branch not found.");
 
             await ValidateBranchAsync(entity);
 
@@ -70,7 +70,7 @@ namespace Carola.BusinessLayer.Concrete
 
             if (branch == null)
                 throw new InvalidOperationException(
-                    "Şube bulunamadı.");
+                    "Branch not found.");
 
             await CheckActiveCarsAsync(id);
 
@@ -83,39 +83,39 @@ namespace Carola.BusinessLayer.Concrete
         {
             if (string.IsNullOrWhiteSpace(entity.BranchName))
                 throw new InvalidOperationException(
-                    "Şube adı boş olamaz.");
+                    "Enter a branch name.");
 
             entity.BranchName = entity.BranchName.Trim();
 
             if (entity.BranchName.Length < 2 ||
                 entity.BranchName.Length > 150)
                 throw new InvalidOperationException(
-                    "Şube adı 2-150 karakter arasında olmalıdır.");
+                    "The branch name must be between 2 and 150 characters.");
 
             if (string.IsNullOrWhiteSpace(entity.Address))
                 throw new InvalidOperationException(
-                    "Şube adresi boş olamaz.");
+                    "Enter the branch address.");
 
             entity.Address = entity.Address.Trim();
 
             if (entity.Address.Length > 500)
                 throw new InvalidOperationException(
-                    "Adres en fazla 500 karakter olabilir.");
+                    "The address cannot exceed 500 characters.");
 
             if (entity.LocationId <= 0)
                 throw new InvalidOperationException(
-                    "Lokasyon seçilmelidir.");
+                    "Select a location.");
 
             var location = await _locationDal
                 .GetByIdAsync(entity.LocationId);
 
             if (location == null)
                 throw new InvalidOperationException(
-                    "Seçilen lokasyon bulunamadı.");
+                    "The selected location was not found.");
 
             if (entity.IsActive && !location.IsActive)
                 throw new InvalidOperationException(
-                    "Pasif lokasyona aktif şube bağlanamaz.");
+                    "An active branch requires an active location.");
 
             bool exists = await _branchDal.ExistsAsync(
                 entity.BranchName,
@@ -124,7 +124,7 @@ namespace Carola.BusinessLayer.Concrete
 
             if (exists)
                 throw new InvalidOperationException(
-                    "Bu lokasyonda aynı isimde şube zaten mevcut.");
+                    "A branch with this name already exists at this location.");
         }
 
         private async Task CheckActiveCarsAsync(int branchId)
@@ -134,7 +134,7 @@ namespace Carola.BusinessLayer.Concrete
 
             if (hasActiveCars)
                 throw new InvalidOperationException(
-                    "Aktif araçları bulunan şube pasife alınamaz.");
+                    "You cannot deactivate a branch with active cars.");
         }
     }
 }

@@ -19,7 +19,7 @@
                 <div class="product-sidebar mr_30">
                     <form asp-area="" asp-controller="Cars" asp-action="Index" method="get" class="carola-filter">
                         <div class="sidebar-select-car-widget">
-                            <h3 class="sidebar-widget-title">Select Car</h3>
+                            <h3 class="sidebar-widget-title">Filter cars</h3>
                             <label for="brandId">Brand</label><select class="form-select" id="brandId" name="brandId">
                                 <option value="">All brands</option>
                                 @foreach (var item in Model.Brands)
@@ -38,7 +38,7 @@
                                 <option value="">All branches</option>
                                 @foreach (var item in Model.Branches)
                                 {
-                                    <option value="@item.BranchId" selected="@(f.BranchId == item.BranchId)">@item.Location.City - @item.BranchName</option>
+                                    <option value="@item.BranchId" selected="@(f.BranchId == item.BranchId)">@item.Location.City - @EnglishDisplay.BranchName(item.BranchName)</option>
                                 }
                             </select>
                             <label for="seats">Minimum seats</label><input class="form-control" id="seats" name="seats" type="number" min="1" value="@f.Seats" />

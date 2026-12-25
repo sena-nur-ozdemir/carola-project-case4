@@ -384,6 +384,9 @@ namespace Carola.DataAccessLayer.Migrations
                     b.Property<string>("AdminNote")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("AppliedCouponId")
+                        .HasColumnType("int");
+
                     b.Property<int>("CarId")
                         .HasColumnType("int");
 
@@ -394,6 +397,10 @@ namespace Carola.DataAccessLayer.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("DailyPriceSnapshot")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<decimal?>("DiscountAmount")
                         .HasPrecision(12, 2)
                         .HasColumnType("decimal(12,2)");
 
@@ -440,6 +447,10 @@ namespace Carola.DataAccessLayer.Migrations
 
                     b.HasKey("ReservationId");
 
+                    b.HasIndex("AppliedCouponId")
+                        .IsUnique()
+                        .HasFilter("[AppliedCouponId] IS NOT NULL AND [Status] IN (1, 2, 5)");
+
                     b.HasIndex("CustomerId");
 
                     b.HasIndex("OfferCouponId")
@@ -452,7 +463,10 @@ namespace Carola.DataAccessLayer.Migrations
 
                     b.HasIndex("CarId", "PickupDate", "ReturnDate");
 
-                    b.ToTable("Reservations");
+                    b.ToTable("Reservations", t =>
+                        {
+                            t.HasCheckConstraint("CK_Reservations_CouponDiscount", "([AppliedCouponId] IS NULL AND [DiscountAmount] IS NULL) OR ([AppliedCouponId] IS NOT NULL AND [DiscountAmount] IS NOT NULL AND [DiscountAmount] > 0 AND [TotalPrice] >= 0)");
+                        });
                 });
 
             modelBuilder.Entity("Carola.EntityLayer.Entities.SiteSetting", b =>
@@ -636,6 +650,11 @@ namespace Carola.DataAccessLayer.Migrations
 
             modelBuilder.Entity("Carola.EntityLayer.Entities.Reservation", b =>
                 {
+                    b.HasOne("Carola.EntityLayer.Entities.Coupon", "AppliedCoupon")
+                        .WithMany()
+                        .HasForeignKey("AppliedCouponId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Carola.EntityLayer.Entities.Car", "Car")
                         .WithMany()
                         .HasForeignKey("CarId")
@@ -664,6 +683,8 @@ namespace Carola.DataAccessLayer.Migrations
                         .HasForeignKey("ReturnBranchId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("AppliedCoupon");
 
                     b.Navigation("Car");
 

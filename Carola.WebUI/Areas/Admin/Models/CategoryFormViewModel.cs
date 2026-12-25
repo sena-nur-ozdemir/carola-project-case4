@@ -7,19 +7,19 @@ namespace Carola.WebUI.Areas.Admin.Models
     {
         public int CategoryId { get; set; }
 
-        [Required(ErrorMessage = "Kategori adı zorunludur.")]
+        [Required(ErrorMessage = "Enter a category name.")]
         [StringLength(100, MinimumLength = 2,
-            ErrorMessage = "Kategori adı 2-100 karakter olmalıdır.")]
-        [Display(Name = "Kategori adı")]
+            ErrorMessage = "The category name must be between 2 and 100 characters.")]
+        [Display(Name = "Category name")]
         public string CategoryName { get; set; } = string.Empty;
 
         [StringLength(500)]
         [RegularExpression(@"^(https?://[^\s]+|/(?!/)[a-zA-Z0-9_./%-]+)$",
-    ErrorMessage = "Geçerli bir görsel adresi giriniz.")]
-        [Display(Name = "Kategori görseli")]
+    ErrorMessage = "Enter a valid image URL.")]
+        [Display(Name = "Category image URL")]
         public string? ImageUrl { get; set; }
 
-        [Display(Name = "Aktif")]
+        [Display(Name = "Active")]
         public bool IsActive { get; set; } = true;
     }
 }

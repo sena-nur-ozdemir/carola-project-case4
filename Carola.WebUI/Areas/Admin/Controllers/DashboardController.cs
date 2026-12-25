@@ -33,15 +33,15 @@ public sealed class DashboardController : Controller
         try
         {
             var result = await _demo.TAddMissingAsync(cancellationToken);
-            TempData["DashboardMessage"] = $"Örnek veri: {result.CarsAdded} araç, {result.BrandsAdded} marka, " +
-                $"{result.CategoriesAdded} kategori, {result.LocationsAdded} lokasyon, {result.BranchesAdded} şube, " +
-                $"{result.SlidersAdded} slider, {result.BenefitsAdded} avantaj eklendi; " +
-                $"{result.ImagesFilled} boş/örnek görsel tamamlandı. Mevcut dolu görseller ve rezervasyonlar değişmedi.";
+            TempData["DashboardMessage"] = $"Demo data added. Cars: {result.CarsAdded}, brands: {result.BrandsAdded}, " +
+                $"categories: {result.CategoriesAdded}, locations: {result.LocationsAdded}, branches: {result.BranchesAdded}, " +
+                $"slides: {result.SlidersAdded}, benefits: {result.BenefitsAdded}. " +
+                "Existing records and images were unchanged.";
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogWarning("Demo data provisioning failed: {Type}", ex.GetType().Name);
-            TempData["DashboardError"] = "Örnek veriler eklenemedi. Veritabanı ve migration durumunu kontrol edin.";
+            TempData["DashboardError"] = "Unable to add demo data. Check the database connection and migration status.";
         }
         return RedirectToAction(nameof(Index));
     }

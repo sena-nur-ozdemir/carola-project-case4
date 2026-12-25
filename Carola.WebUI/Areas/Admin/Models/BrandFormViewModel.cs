@@ -6,23 +6,23 @@ namespace Carola.WebUI.Areas.Admin.Models
     {
         public int BrandId { get; set; }
 
-        [Required(ErrorMessage = "Marka adı zorunludur.")]
+        [Required(ErrorMessage = "Enter a brand name.")]
         [StringLength(100, MinimumLength = 2,
-            ErrorMessage = "Marka adı 2-100 karakter olmalıdır.")]
-        [Display(Name = "Marka adı")]
+            ErrorMessage = "The brand name must be between 2 and 100 characters.")]
+        [Display(Name = "Brand name")]
         public string BrandName { get; set; } = string.Empty;
 
-        [Display(Name = "Ülke")]
+        [Display(Name = "Country")]
         public string? Country { get; set; }
 
-        [Url(ErrorMessage = "Geçerli bir URL giriniz.")]
+        [Url(ErrorMessage = "Enter a valid URL.")]
         [Display(Name = "Logo URL")]
         public string? LogoUrl { get; set; }
 
-        [Display(Name = "Öne çıkan marka")]
+        [Display(Name = "Featured brand")]
         public bool IsFeatured { get; set; }
 
-        [Display(Name = "Aktif")]
+        [Display(Name = "Active")]
         public bool IsActive { get; set; } = true;
     }
 }

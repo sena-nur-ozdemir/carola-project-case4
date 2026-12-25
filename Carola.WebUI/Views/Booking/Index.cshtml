@@ -24,7 +24,7 @@
                             <div><label for="quotePickup">Pickup date</label><input id="quotePickup" name="pickupDate" type="date" class="form-control" value="@(Model.PickupDate?.ToString("yyyy-MM-dd"))" min="@DateTime.Today.ToString("yyyy-MM-dd")" required /></div>
                             <div><label for="quoteReturn">Return date</label><input id="quoteReturn" name="returnDate" type="date" class="form-control" value="@(Model.ReturnDate?.ToString("yyyy-MM-dd"))" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required /></div>
                         </div>
-                        <p class="booking-hint">Pickup and return: @Model.Car.Branch.BranchName.</p>
+                        <p class="booking-hint">Pickup and return: @EnglishDisplay.BranchName(Model.Car.Branch.BranchName).</p>
                         <button type="submit" class="btn-style-three">Check dates and price</button>
                     </form>
                     @if (Model.QuoteError != null)
@@ -45,6 +45,16 @@
                             <div class="booking-row">
                                 <div><label asp-for="Email">Email address</label><input asp-for="Email" class="form-control" type="email" required maxlength="254" autocomplete="email" /><span asp-validation-for="Email"></span></div>
                                 <div><label asp-for="Phone">Phone (optional)</label><input asp-for="Phone" class="form-control" type="tel" maxlength="40" autocomplete="tel" /><span asp-validation-for="Phone"></span></div>
+                            </div>
+                            <div class="mt-4">
+                                <label asp-for="CouponCode">Coupon code (optional)</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <input asp-for="CouponCode" class="form-control flex-grow-1 w-auto" maxlength="50" autocomplete="off" spellcheck="false" aria-describedby="couponHint couponStatus" />
+                                    <button type="button" id="previewCoupon" class="btn-style-three" data-url="@Url.Action("PreviewCoupon", "Booking")" hidden>Apply coupon</button>
+                                </div>
+                                <span asp-validation-for="CouponCode"></span>
+                                <p class="booking-hint" id="couponHint">Use the email and driver details from your previous booking. Your coupon is reserved when you submit the booking request.</p>
+                                <div id="couponStatus" role="status" aria-live="polite"></div>
                             </div>
                             <div class="mt-4">
                                 <label asp-for="LicenseImage">Driver's licence image (PNG or JPEG)</label>

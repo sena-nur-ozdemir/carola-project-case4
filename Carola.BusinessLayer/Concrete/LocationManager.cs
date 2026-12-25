@@ -40,7 +40,7 @@ namespace Carola.BusinessLayer.Concrete
 
             if (location == null)
                 throw new InvalidOperationException(
-                    "Lokasyon bulunamadı.");
+                    "Location not found.");
 
             await ValidateLocationAsync(entity);
 
@@ -64,7 +64,7 @@ namespace Carola.BusinessLayer.Concrete
 
             if (location == null)
                 throw new InvalidOperationException(
-                    "Lokasyon bulunamadı.");
+                    "Location not found.");
 
             await CheckActiveBranchesAsync(id);
 
@@ -78,11 +78,11 @@ namespace Carola.BusinessLayer.Concrete
         {
             if (string.IsNullOrWhiteSpace(entity.LocationName))
                 throw new InvalidOperationException(
-                    "Lokasyon adı boş olamaz.");
+                    "Enter a location name.");
 
             if (string.IsNullOrWhiteSpace(entity.City))
                 throw new InvalidOperationException(
-                    "Şehir adı boş olamaz.");
+                    "Enter a city.");
 
             entity.LocationName = entity.LocationName.Trim();
             entity.City = entity.City.Trim();
@@ -90,12 +90,12 @@ namespace Carola.BusinessLayer.Concrete
             if (entity.LocationName.Length < 2 ||
                 entity.LocationName.Length > 100)
                 throw new InvalidOperationException(
-                    "Lokasyon adı 2-100 karakter arasında olmalıdır.");
+                    "The location name must be between 2 and 100 characters.");
 
             if (entity.City.Length < 2 ||
                 entity.City.Length > 100)
                 throw new InvalidOperationException(
-                    "Şehir adı 2-100 karakter arasında olmalıdır.");
+                    "The city name must be between 2 and 100 characters.");
 
             bool exists = await _locationDal.ExistsAsync(
                 entity.LocationName,
@@ -104,7 +104,7 @@ namespace Carola.BusinessLayer.Concrete
 
             if (exists)
                 throw new InvalidOperationException(
-                    "Bu şehirde aynı lokasyon zaten mevcut.");
+                    "This location already exists in the selected city.");
         }
 
         private async Task CheckActiveBranchesAsync(
@@ -115,7 +115,7 @@ namespace Carola.BusinessLayer.Concrete
 
             if (hasActiveBranches)
                 throw new InvalidOperationException(
-                    "Aktif şubesi bulunan lokasyon pasife alınamaz.");
+                    "You cannot deactivate a location with active branches.");
         }
     }
 }

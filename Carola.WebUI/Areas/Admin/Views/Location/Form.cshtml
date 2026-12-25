@@ -6,8 +6,8 @@
     int? routeId = isEdit ? Model.LocationId : null;
 
     ViewData["Title"] = isEdit
-        ? "Lokasyon Düzenle"
-        : "Yeni Lokasyon Ekle";
+        ? "Edit Location"
+        : "Add Location";
 }
 
 <div class="page-header">
@@ -15,7 +15,7 @@
         <h1 class="page-title">@ViewData["Title"]</h1>
 
         <p class="page-subtitle">
-            Hizmet verilen bölge bilgilerini yönetin.
+            Manage the service area details.
         </p>
     </div>
 
@@ -24,7 +24,7 @@
        asp-controller="Location"
        asp-action="Index">
 
-        <i class="bi bi-arrow-left"></i> Listeye Dön
+        <i class="bi bi-arrow-left"></i> Back to list
 
     </a>
 </div>
@@ -48,7 +48,7 @@
 
             <input asp-for="City"
                    class="form-control"
-                   placeholder="Örn. İstanbul" />
+                   placeholder="e.g. Istanbul" />
 
             <span asp-validation-for="City"
                   class="text-danger"></span>
@@ -62,7 +62,7 @@
 
             <input asp-for="LocationName"
                    class="form-control"
-                   placeholder="Örn. Kadıköy" />
+                   placeholder="e.g. Kadıköy" />
 
             <span asp-validation-for="LocationName"
                   class="text-danger"></span>
@@ -87,7 +87,7 @@
             <button type="submit"
                     class="btn-accent">
 
-                <i class="bi bi-check-lg"></i> Kaydet
+                <i class="bi bi-check-lg"></i> Save
 
             </button>
 
@@ -96,7 +96,7 @@
                asp-controller="Location"
                asp-action="Index">
 
-                İptal
+                Cancel
 
             </a>
 

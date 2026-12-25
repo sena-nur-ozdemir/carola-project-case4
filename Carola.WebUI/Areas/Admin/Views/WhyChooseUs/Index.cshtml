@@ -1,20 +1,20 @@
 ﻿@model List<WhyChooseUs>
 
 @{
-    ViewData["Title"] = "We Are The Best Yönetimi";
+    ViewData["Title"] = "We Are the Best";
 }
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">We Are The Best Yönetimi</h1>
+        <h1 class="page-title">We Are the Best</h1>
         <p class="page-subtitle">
-            Ana sayfadaki neden bizi seçmelisiniz alanını yönetin.
+            Manage the benefits shown on the homepage.
         </p>
     </div>
 
     <a class="btn-accent" asp-area="Admin"
        asp-controller="WhyChooseUs" asp-action="Create">
-        <i class="bi bi-plus-lg"></i> Yeni İçerik Ekle
+        <i class="bi bi-plus-lg"></i> Add Benefit
     </a>
 </div>
 
@@ -34,14 +34,14 @@
 
 <div class="admin-table-panel">
     <div class="admin-table-heading">
-        <h2>İçerik Listesi</h2>
-        <span>@Model.Count kayıt</span>
+        <h2>Benefits</h2>
+        <span>@Model.Count @(Model.Count == 1 ? "record" : "records")</span>
     </div>
 
     @if (Model.Count == 0)
     {
         <div class="brand-empty">
-            Henüz içerik kaydı bulunmuyor.
+            No benefits yet.
         </div>
     }
     else
@@ -50,13 +50,13 @@
             <table class="admin-data-table">
                 <thead>
                     <tr>
-                        <th scope="col">Sıra</th>
-                        <th scope="col">İkon / Görsel</th>
-                        <th scope="col">Başlık</th>
-                        <th scope="col">Açıklama</th>
-                        <th scope="col">Durum</th>
+                        <th scope="col">Order</th>
+                        <th scope="col">Icon / Image</th>
+                        <th scope="col">Title</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Status</th>
                         <th scope="col" class="text-end">
-                            İşlemler
+                            Actions
                         </th>
                     </tr>
                 </thead>
@@ -79,7 +79,7 @@
                                          style="object-fit:cover;"
                                          onerror="this.hidden=true; this.nextElementSibling.hidden=false;" />
 
-                                    <span hidden>Görsel yüklenemedi</span>
+                                    <span hidden>Image unavailable</span>
                                 }
                                 else if (!string.IsNullOrWhiteSpace(item.IconClass))
                                 {
@@ -101,7 +101,7 @@
 
                             <td>
                                 <span class="table-status @(item.IsActive ? "status-active" : "status-inactive")">
-                                    @(item.IsActive ? "Aktif" : "Pasif")
+                                    @(item.IsActive ? "Active" : "Inactive")
                                 </span>
                             </td>
 
@@ -114,7 +114,7 @@
                                        asp-action="Edit"
                                        asp-route-id="@item.WhyChooseUsId">
                                         <i class="bi bi-pencil"></i>
-                                        Düzenle
+                                        Edit
                                     </a>
 
                                     @if (item.IsActive)
@@ -124,12 +124,12 @@
                                               asp-action="Deactivate"
                                               asp-route-id="@item.WhyChooseUsId"
                                               method="post"
-                                              onsubmit="return confirm('Bu içerik pasife alınsın mı?');">
+                                              onsubmit="return confirm('Deactivate this benefit?');">
 
                                             <button type="submit"
                                                     class="card-btn del"
-                                                    title="Pasife al"
-                                                    aria-label="İçeriği pasife al">
+                                                    title="Deactivate"
+                                                    aria-label="Deactivate benefit">
                                                 <i class="bi bi-pause-circle"></i>
                                             </button>
 

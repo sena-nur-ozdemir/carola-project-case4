@@ -40,7 +40,7 @@ namespace Carola.BusinessLayer.Concrete
             var item = await _whyChooseUsDal
                 .GetByIdAsync(entity.WhyChooseUsId)
                 ?? throw new InvalidOperationException(
-                    "Kayıt bulunamadı.");
+                    "Record not found.");
 
             ValidateWhyChooseUs(entity);
 
@@ -58,7 +58,7 @@ namespace Carola.BusinessLayer.Concrete
         {
             var item = await _whyChooseUsDal.GetByIdAsync(id)
                 ?? throw new InvalidOperationException(
-                    "Kayıt bulunamadı.");
+                    "Record not found.");
 
             item.IsActive = false;
 
@@ -76,26 +76,26 @@ namespace Carola.BusinessLayer.Concrete
                 entity.Title.Length > 150)
             {
                 throw new InvalidOperationException(
-                    "Başlık 1-150 karakter arasında olmalıdır.");
+                    "The title must be between 1 and 150 characters.");
             }
 
             if (string.IsNullOrWhiteSpace(entity.Description))
             {
                 throw new InvalidOperationException(
-                    "Açıklama boş bırakılamaz.");
+                    "Enter a description.");
             }
 
             if (entity.DisplayOrder < 0)
             {
                 throw new InvalidOperationException(
-                    "Gösterim sırası sıfır veya daha büyük olmalıdır.");
+                    "Display order must be zero or higher.");
             }
 
             if (!string.IsNullOrWhiteSpace(entity.ImageUrl) &&
                 !IsSupportedUrl(entity.ImageUrl))
             {
                 throw new InvalidOperationException(
-                    "Geçerli bir görsel adresi giriniz.");
+                    "Enter a valid image URL.");
             }
         }
 

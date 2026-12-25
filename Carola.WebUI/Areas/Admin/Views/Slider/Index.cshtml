@@ -1,7 +1,6 @@
 ﻿@model List<Slider>
-@using Carola.WebUI.Models
 @{
-    ViewData["Title"] = "Slider Yönetimi";
+    ViewData["Title"] = "Homepage Slider";
     var ordered = Model.OrderBy(x => x.DisplayOrder).ThenBy(x => x.SliderId).ToList();
     var active = ordered.Where(x => x.IsActive).ToList();
     var inactive = ordered.Where(x => !x.IsActive).ToList();
@@ -10,15 +9,15 @@
 <div class="slider-studio">
     <div class="page-header studio-header">
         <div>
-            <h1 class="page-title">Slider Yönetimi</h1>
-            <p class="page-subtitle">Ana sayfanın vitrinini, yayın sırasını ve içeriklerini yönetin.</p>
+            <h1 class="page-title">Homepage Slider</h1>
+            <p class="page-subtitle">Manage homepage slides and their display order.</p>
         </div>
         <div class="studio-actions">
             <a class="btn-outline" asp-area="" asp-controller="Home" asp-action="Index" target="_blank" rel="noopener">
-                <i class="bi bi-box-arrow-up-right"></i> Ana sayfayı gör
+                <i class="bi bi-box-arrow-up-right"></i> View homepage
             </a>
             <a class="btn-accent" asp-area="Admin" asp-controller="Slider" asp-action="Create">
-                <i class="bi bi-plus-lg"></i> Yeni slider ekle
+                <i class="bi bi-plus-lg"></i> Add Slide
             </a>
         </div>
     </div>
@@ -32,31 +31,31 @@
         <div class="alert alert-danger" role="alert">@error</div>
     }
     <div class="studio-stats">
-        <div class="studio-stat"><span class="studio-stat-icon"><i class="bi bi-images"></i></span><div><span>Toplam slider</span><strong>@Model.Count</strong></div></div>
-        <div class="studio-stat"><span class="studio-stat-icon live"><i class="bi bi-broadcast"></i></span><div><span>Yayında</span><strong>@active.Count</strong></div></div>
-        <div class="studio-stat"><span class="studio-stat-icon muted"><i class="bi bi-pause-circle"></i></span><div><span>Pasif</span><strong>@inactive.Count</strong></div></div>
+        <div class="studio-stat"><span class="studio-stat-icon"><i class="bi bi-images"></i></span><div><span>Total slides</span><strong>@Model.Count</strong></div></div>
+        <div class="studio-stat"><span class="studio-stat-icon live"><i class="bi bi-broadcast"></i></span><div><span>Published</span><strong>@active.Count</strong></div></div>
+        <div class="studio-stat"><span class="studio-stat-icon muted"><i class="bi bi-pause-circle"></i></span><div><span>Inactive</span><strong>@inactive.Count</strong></div></div>
     </div>
     @if (ViewData["DemoEnabled"] is true)
     {
         <details class="studio-settings">
-            <summary><span><i class="bi bi-palette"></i> Örnek görseller (geliştirme)</span><i class="bi bi-chevron-down studio-chevron" aria-hidden="true"></i></summary>
+            <summary><span><i class="bi bi-palette"></i> Sample images (development)</span><i class="bi bi-chevron-down studio-chevron" aria-hidden="true"></i></summary>
             <div class="studio-theme">
                 <div class="studio-theme-text">
                     <i class="bi bi-palette"></i>
-                    <div><strong>Portföy görsel seti</strong><p>Bilinen aktif örnek slider ve kategorilere uyumlu görselleri uygulayın. Başlıklar, sıralar ve rezervasyonlar korunur.</p></div>
+                    <div><strong>Portfolio Images</strong><p>Fill blank images on active slides and categories with a unique demo name match. Existing images stay unchanged.</p></div>
                 </div>
                 <form asp-area="Admin" asp-controller="Slider" asp-action="ApplyPortfolioImages" method="post"
-                      onsubmit="return confirm('Bilinen 3 aktif örnek slider ve 6 aktif kategori üzerindeki mevcut görsel adresleri değiştirilsin mi? Diğer kayıtlar korunacak.');">
-                    <button class="btn-outline" type="submit"><i class="bi bi-magic"></i> Portföy görsellerini uygula</button>
+                      onsubmit="return confirm('Fill blank images on matching slides and categories? Existing images will stay unchanged.');">
+                    <button class="btn-outline" type="submit"><i class="bi bi-magic"></i> Apply portfolio images</button>
                 </form>
             </div>
         </details>
     }
     <section class="studio-section">
-        <div class="studio-section-heading"><h2>Yayındaki sliderlar</h2><span>@active.Count kayıt</span></div>
+        <div class="studio-section-heading"><h2>Published Slides</h2><span>@active.Count @(active.Count == 1 ? "slide" : "slides")</span></div>
         @if (active.Count == 0)
         {
-            <div class="studio-empty">Şu anda yayında slider yok. Yeni bir slider ekleyebilir veya pasif bir kaydı aktifleştirebilirsiniz.</div>
+            <div class="studio-empty">No slides are published. Add a slide or publish an inactive one.</div>
         }
         else
         {
@@ -81,18 +80,18 @@
                         </div>
                         <div class="studio-card-body">
                             <div class="studio-card-meta">
-                                <span class="table-status @(item.IsActive ? "status-active" : "status-inactive")">@(item.IsActive ? "Yayında" : "Pasif")</span>
-                                <span>Sıra @item.DisplayOrder</span>
+                                <span class="table-status @(item.IsActive ? "status-active" : "status-inactive")">@(item.IsActive ? "Published" : "Inactive")</span>
+                                <span>Order @item.DisplayOrder</span>
                             </div>
                             <h3>@item.Title</h3>
-                            <p class="studio-description">@(string.IsNullOrWhiteSpace(item.Description) ? "Açıklama eklenmemiş." : item.Description)</p>
+                            <p class="studio-description">@(string.IsNullOrWhiteSpace(item.Description) ? "No description provided." : item.Description)</p>
                             <div class="studio-card-footer">
-                                <a class="studio-edit" asp-area="Admin" asp-controller="Slider" asp-action="Edit" asp-route-id="@item.SliderId"><i class="bi bi-pencil"></i> Düzenle</a>
+                                <a class="studio-edit" asp-area="Admin" asp-controller="Slider" asp-action="Edit" asp-route-id="@item.SliderId"><i class="bi bi-pencil"></i> Edit</a>
                                 @if (item.IsActive)
                                 {
                                     <form asp-area="Admin" asp-controller="Slider" asp-action="Deactivate" asp-route-id="@item.SliderId" method="post"
-                                          onsubmit="return confirm('Bu slider pasife alınsın mı?');">
-                                        <button class="studio-pause" type="submit"><i class="bi bi-pause-circle"></i> Pasife al</button>
+                                          onsubmit="return confirm('Deactivate this slide?');">
+                                        <button class="studio-pause" type="submit"><i class="bi bi-pause-circle"></i> Deactivate</button>
                                     </form>
                                 }
                             </div>
@@ -105,12 +104,12 @@
 
     <details class="studio-archive">
         <summary>
-            <span><i class="bi bi-archive"></i> Pasif sliderlar <span class="studio-archive-count">@inactive.Count kayıt</span></span>
+            <span><i class="bi bi-archive"></i> Inactive Slides <span class="studio-archive-count">@inactive.Count @(inactive.Count == 1 ? "slide" : "slides")</span></span>
             <i class="bi bi-chevron-down studio-chevron" aria-hidden="true"></i>
         </summary>
         @if (inactive.Count == 0)
         {
-            <div class="studio-empty">Pasif slider bulunmuyor.</div>
+            <div class="studio-empty">No inactive slides.</div>
         }
         else
         {
@@ -126,9 +125,9 @@
                         </div>
                         <div class="studio-archive-info">
                             <strong>@item.Title</strong>
-                            <span>Pasif · Sıra @item.DisplayOrder</span>
+                            <span>Inactive · Order @item.DisplayOrder</span>
                         </div>
-                        <a class="btn-outline" asp-area="Admin" asp-controller="Slider" asp-action="Edit" asp-route-id="@item.SliderId"><i class="bi bi-pencil"></i> Düzenle</a>
+                        <a class="btn-outline" asp-area="Admin" asp-controller="Slider" asp-action="Edit" asp-route-id="@item.SliderId"><i class="bi bi-pencil"></i> Edit</a>
                     </div>
                 }
             </div>

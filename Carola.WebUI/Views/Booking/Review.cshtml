@@ -16,8 +16,8 @@
                     <div class="booking-row">
                         <div><label for="readFirst">First name</label><input id="readFirst" class="form-control" value="@Model.Identity.FirstName" readonly /></div>
                         <div><label for="readLast">Last name</label><input id="readLast" class="form-control" value="@Model.Identity.LastName" readonly /></div>
-                        <div><label for="readBirth">Date of birth</label><input id="readBirth" class="form-control" value="@Model.Identity.BirthDate.ToString("dd.MM.yyyy")" readonly /></div>
-                        <div><label for="readIssue">Date of issue</label><input id="readIssue" class="form-control" value="@Model.Identity.DriverLicenseIssueDate.ToString("dd.MM.yyyy")" readonly /></div>
+                        <div><label for="readBirth">Date of birth</label><input id="readBirth" class="form-control" value="@Model.Identity.BirthDate.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)" readonly /></div>
+                        <div><label for="readIssue">Date of issue</label><input id="readIssue" class="form-control" value="@Model.Identity.DriverLicenseIssueDate.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)" readonly /></div>
                         <div><label for="readClass">Licence class</label><input id="readClass" class="form-control" value="@Model.Identity.DriverLicenseClass" readonly /></div>
                         <div><label for="readEmail">Email</label><input id="readEmail" class="form-control" value="@Model.Email" readonly /></div>
                     </div>

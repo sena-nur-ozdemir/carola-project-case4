@@ -10,7 +10,7 @@
                         <option value="">All branches</option>
                         @foreach (var item in Model)
                         {
-                            <option value="@item.BranchId">@item.Location.City - @item.BranchName</option>
+                            <option value="@item.BranchId">@item.Location.City - @EnglishDisplay.BranchName(item.BranchName)</option>
                         }
                     </select>
                 </div>

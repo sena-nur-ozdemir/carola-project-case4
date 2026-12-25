@@ -2,6 +2,7 @@
 using Carola.EntityLayer.Enums;
 using Carola.EntityLayer.Models;
 using Carola.WebUI.Areas.Admin.Models;
+using Carola.WebUI.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -32,48 +33,48 @@ public sealed class ReservationController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Review(int id, ReservationStatus target, string? note)
+    public async Task<IActionResult> Review(int id, ReservationStatus expectedStatus, ReservationStatus target, string? note)
     {
         if (!ModelState.IsValid) return BadRequest();
         try
         {
-            await _reservations.TReviewAsync(id, target, note);
+            await _reservations.TReviewAsync(id, expectedStatus, target, note);
             if (target == ReservationStatus.Approved)
             {
                 // Approval and coupon have already been committed. Mail failure
                 // must never roll back or silently undo that approved booking.
-                TempData["SuccessMessage"] = "Rezervasyon onaylandı ve teklif kuponu oluşturuldu.";
-                await DispatchOffer(id);
+                TempData["SuccessMessage"] = "Booking approved. A coupon was created for the next rental.";
+                await DispatchOffer(id, 0);
             }
-            else TempData["SuccessMessage"] = "Rezervasyon durumu güncellendi.";
+            else TempData["SuccessMessage"] = "Booking status updated.";
         }
         catch (InvalidOperationException ex) { TempData["ErrorMessage"] = ex.Message; }
         return RedirectToAction(nameof(Index));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> RetryOffer(int id)
+    public async Task<IActionResult> RetryOffer(int id, int? expectedAttempts)
     {
-        if (!ModelState.IsValid || id <= 0) return BadRequest();
-        await DispatchOffer(id);
+        if (!ModelState.IsValid || id <= 0 || expectedAttempts is null or < 0) return BadRequest();
+        await DispatchOffer(id, expectedAttempts.Value);
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task DispatchOffer(int id)
+    private async Task DispatchOffer(int id, int expectedAttempts)
     {
         try
         {
-            var result = await _offers.TDispatchAsync(id);
+            var result = await _offers.TDispatchAsync(id, expectedAttempts);
             switch (result.Status)
             {
                 case OfferEmailStatus.Sent:
-                    TempData["OfferMessage"] = "Teklif e-postası posta sunucusuna iletildi.";
+                    TempData["OfferMessage"] = "The mail server accepted the offer email.";
                     break;
                 case OfferEmailStatus.Previewed:
-                    TempData["OfferMessage"] = "Teklif e-postasının yerel önizlemesi oluşturuldu. Gerçek e-posta gönderilmedi.";
+                    TempData["OfferMessage"] = "Local preview created. No email was sent.";
                     break;
                 default:
-                    TempData["ErrorMessage"] = result.Error ?? "Teklif gönderimi tamamlanamadı.";
+                    TempData["ErrorMessage"] = result.Error ?? "Unable to send the offer.";
                     break;
             }
         }
@@ -81,7 +82,7 @@ public sealed class ReservationController : Controller
         {
             _logger.LogWarning("Offer status could not be confirmed for reservation {ReservationId}: {ErrorType}",
                 id, ex.GetType().Name);
-            TempData["ErrorMessage"] = "Teklif gönderim sonucu doğrulanamadı. Durumu kontrol edin; yeniden deneme çift e-posta oluşturabilir.";
+            TempData["ErrorMessage"] = "Unable to confirm delivery. Check the status before retrying to avoid duplicate emails.";
         }
     }
 
@@ -107,7 +108,7 @@ public sealed class ReservationController : Controller
                     model.CarId, model.PickupDate.Value, model.ReturnDate.Value,
                     "Demo", "Customer", "carola-demo@example.invalid", null,
                     new DateTime(1990, 1, 1), new DateTime(2015, 1, 1), "B"));
-                TempData["SuccessMessage"] = $"Test rezervasyonu #{id} oluşturuldu. Durum: Onay Bekleniyor.";
+                TempData["SuccessMessage"] = $"Test booking #{id} created. Status: Pending Approval.";
                 return RedirectToAction(nameof(Index));
             }
             catch (InvalidOperationException ex) { ModelState.AddModelError("", ex.Message); }
@@ -122,7 +123,7 @@ public sealed class ReservationController : Controller
             .Where(c => c.IsActive && !c.IsUnderMaintenance && c.Brand.IsActive && c.Category.IsActive &&
                         c.Branch.IsActive && c.Branch.Location.IsActive)
             .OrderBy(c => c.Brand.BrandName).ThenBy(c => c.Model)
-            .Select(c => new SelectListItem($"{c.Brand.BrandName} {c.Model} — {c.Branch.BranchName}", c.CarId.ToString()))
+            .Select(c => new SelectListItem($"{c.Brand.BrandName} {c.Model} — {EnglishDisplay.BranchName(c.Branch.BranchName)}", c.CarId.ToString()))
             .ToList();
     }
 }

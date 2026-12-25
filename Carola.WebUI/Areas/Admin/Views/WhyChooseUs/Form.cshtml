@@ -6,8 +6,8 @@
     int? routeId = isEdit ? Model.WhyChooseUsId : null;
 
     ViewData["Title"] = isEdit
-        ? "İçerik Düzenle"
-        : "Yeni İçerik Ekle";
+        ? "Edit Benefit"
+        : "Add Benefit";
 }
 
 <div class="page-header">
@@ -17,7 +17,7 @@
        asp-area="Admin"
        asp-controller="WhyChooseUs"
        asp-action="Index">
-        <i class="bi bi-arrow-left"></i> Listeye Dön
+        <i class="bi bi-arrow-left"></i> Back to list
     </a>
 </div>
 
@@ -81,7 +81,7 @@
                        placeholder="bi bi-wallet2" />
 
                 <div class="form-text">
-                    Örnek: bi bi-headset
+                    e.g. bi bi-headset
                 </div>
 
                 <span asp-validation-for="IconClass"
@@ -97,7 +97,7 @@
                        placeholder="//carola/assets/images/example.png" />
 
                 <div class="form-text">
-                    Görsel kullanılmayacaksa boş bırakabilirsiniz.
+                    Leave this blank to use an icon.
                 </div>
 
                 <span asp-validation-for="ImageUrl"
@@ -121,14 +121,14 @@
         <div class="d-flex gap-2 mt-4">
 
             <button type="submit" class="btn-accent">
-                <i class="bi bi-check-lg"></i> Kaydet
+                <i class="bi bi-check-lg"></i> Save
             </button>
 
             <a class="btn-outline"
                asp-area="Admin"
                asp-controller="WhyChooseUs"
                asp-action="Index">
-                İptal
+                Cancel
             </a>
 
         </div>

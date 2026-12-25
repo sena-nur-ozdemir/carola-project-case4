@@ -6,8 +6,8 @@
     int? routeId = isEdit ? Model.BranchId : null;
 
     ViewData["Title"] = isEdit
-        ? "Şube Düzenle"
-        : "Yeni Şube Ekle";
+        ? "Edit Branch"
+        : "Add Branch";
 }
 
 <div class="page-header">
@@ -15,7 +15,7 @@
     <div>
         <h1 class="page-title">@ViewData["Title"]</h1>
         <p class="page-subtitle">
-            Şube ve hizmet lokasyonu bilgilerini yönetin.
+            Manage branch details and service locations.
         </p>
     </div>
 
@@ -24,7 +24,7 @@
        asp-controller="Branch"
        asp-action="Index">
 
-        <i class="bi bi-arrow-left"></i> Listeye Dön
+        <i class="bi bi-arrow-left"></i> Back to list
 
     </a>
 
@@ -51,7 +51,7 @@
 
                 <input asp-for="BranchName"
                        class="form-control"
-                       placeholder="Örn. Kadıköy Merkez Şubesi" />
+                       placeholder="e.g. Kadıköy Central Branch" />
 
                 <span asp-validation-for="BranchName"
                       class="text-danger"></span>
@@ -67,7 +67,7 @@
                         asp-items="Model.Locations"
                         class="form-select">
 
-                    <option value="">Lokasyon seçiniz</option>
+                    <option value="">Select a location</option>
 
                 </select>
 
@@ -77,7 +77,7 @@
                 @if (Model.Locations.Count == 0)
                 {
                     <small class="text-warning">
-                        Önce aktif bir lokasyon oluşturmalısınız.
+                        Create an active location first.
                     </small>
                 }
 
@@ -91,7 +91,7 @@
                 <textarea asp-for="Address"
                           class="form-control"
                           rows="3"
-                          placeholder="Şubenin açık adresi">
+                          placeholder="Full branch address">
                 </textarea>
 
                 <span asp-validation-for="Address"
@@ -107,7 +107,7 @@
                 <input asp-for="Phone"
                        class="form-control"
                        type="tel"
-                       placeholder="Telefon numarası" />
+                       placeholder="Phone number" />
 
                 <span asp-validation-for="Phone"
                       class="text-danger"></span>
@@ -121,7 +121,7 @@
 
                 <input asp-for="ImageUrl"
                        class="form-control"
-                       placeholder="Görsel adresi" />
+                       placeholder="Image URL" />
 
                 <span asp-validation-for="ImageUrl"
                       class="text-danger"></span>
@@ -170,7 +170,7 @@
             <button type="submit"
                     class="btn-accent">
 
-                <i class="bi bi-check-lg"></i> Kaydet
+                <i class="bi bi-check-lg"></i> Save
 
             </button>
 
@@ -179,7 +179,7 @@
                asp-controller="Branch"
                asp-action="Index">
 
-                İptal
+                Cancel
 
             </a>
 

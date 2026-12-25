@@ -1,6 +1,7 @@
 ﻿using Carola.BusinessLayer.Abstract;
 using Carola.EntityLayer.Entities;
 using Carola.WebUI.Areas.Admin.Models;
+using Carola.WebUI.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -64,7 +65,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 var car = ToEntity(form);
                 await _carService.TInsertAsync(car);
 
-                TempData["SuccessMessage"] = "Araç başarıyla eklendi.";
+                TempData["SuccessMessage"] = "Car added.";
                 return RedirectToAction(nameof(Index));
             }
             catch (InvalidOperationException ex)
@@ -128,7 +129,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 var car = ToEntity(form);
                 await _carService.TUpdateAsync(car);
 
-                TempData["SuccessMessage"] = "Araç başarıyla güncellendi.";
+                TempData["SuccessMessage"] = "Car updated.";
                 return RedirectToAction(nameof(Index));
             }
             catch (InvalidOperationException ex)
@@ -152,7 +153,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 await _carService.TDeleteAsync(id);
 
                 TempData["SuccessMessage"] =
-                    "Araç pasife alındı.";
+                    "Car deactivated.";
             }
             catch (InvalidOperationException ex)
             {
@@ -177,7 +178,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 {
                     Value = x.BrandId.ToString(),
                     Text = x.BrandName +
-                        (x.IsActive ? "" : " (Pasif)")
+                        (x.IsActive ? "" : " (Inactive)")
                 })
                 .ToList();
 
@@ -189,7 +190,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 {
                     Value = x.CategoryId.ToString(),
                     Text = x.CategoryName +
-                        (x.IsActive ? "" : " (Pasif)")
+                        (x.IsActive ? "" : " (Inactive)")
                 })
                 .ToList();
 
@@ -202,8 +203,8 @@ namespace Carola.WebUI.Areas.Admin.Controllers
                 {
                     Value = x.BranchId.ToString(),
                     Text = x.Location.City + " - " +
-                        x.BranchName +
-                        (x.IsActive ? "" : " (Pasif)")
+                        EnglishDisplay.BranchName(x.BranchName) +
+                        (x.IsActive ? "" : " (Inactive)")
                 })
                 .ToList();
         }

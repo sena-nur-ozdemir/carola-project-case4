@@ -9,11 +9,12 @@
         <div class="row g-4 carola-branch-grid">
             @foreach (var item in Model)
             {
+                var branchName = EnglishDisplay.BranchName(item.BranchName);
                 <div class="col-lg-4 col-md-6 col-sm-12">
                     <div class="services-block-one">
-                        <h6 class="service-title"><a asp-area="" asp-controller="Cars" asp-action="Index" asp-route-branchId="@item.BranchId">@item.BranchName, @item.Location.City</a></h6>
-                        <a class="services-iamge d-block" asp-area="" asp-controller="Cars" asp-action="Index" asp-route-branchId="@item.BranchId" aria-label="View cars in @item.BranchName">
-                            <partial name="_PublicImage" model='@(new PublicImageViewModel(item.ImageUrl, item.BranchName, "fa-solid fa-location-dot"))' />
+                        <h6 class="service-title"><a asp-area="" asp-controller="Cars" asp-action="Index" asp-route-branchId="@item.BranchId">@branchName, @item.Location.City</a></h6>
+                        <a class="services-iamge d-block" asp-area="" asp-controller="Cars" asp-action="Index" asp-route-branchId="@item.BranchId" aria-label="View cars in @branchName">
+                            <partial name="_PublicImage" model='@(new PublicImageViewModel(item.ImageUrl, branchName, "fa-solid fa-location-dot"))' />
                         </a>
                         @if (item.ImageUrl?.StartsWith("/carola-demo/branches/", StringComparison.OrdinalIgnoreCase) == true)
                         {

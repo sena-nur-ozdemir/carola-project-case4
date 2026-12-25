@@ -35,7 +35,7 @@ public sealed class AccountController : Controller
         bool passwordOk = Equal(model.Password, password ?? "");
         if (!configured || !nameOk || !passwordOk)
         {
-            ModelState.AddModelError("", "Giriş başarısız. Yönetici bilgilerinizi kontrol edin.");
+            ModelState.AddModelError("", "Sign-in failed. Check your username and password.");
             model.Password = "";
             ModelState.Remove(nameof(model.Password));
             return View(model);

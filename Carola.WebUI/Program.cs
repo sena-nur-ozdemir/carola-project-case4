@@ -9,9 +9,12 @@ using Carola.WebUI.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using System.Threading.RateLimiting;
 
+// Keep number and date input parsing unchanged while using English validation messages.
+System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en-GB");
+
 var builder = WebApplication.CreateBuilder(args);
 
-// MVC servislerini ekliyoruz.
+// Register MVC services.
 builder.Services.AddControllersWithViews(options =>
     options.Conventions.Add(new AdminAuthorizationConvention()));
 
@@ -33,6 +36,9 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("booking-coupon", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 15, Window = TimeSpan.FromMinutes(1) }));
     options.AddPolicy("booking-ocr", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions
@@ -53,13 +59,13 @@ builder.Services.AddRateLimiter(options =>
         }));
 });
 
-// SQL Server baðlantý bilgisini alýyoruz.
+// Read the SQL Server connection string.
 var connectionString = builder.Configuration
     .GetConnectionString("CarolaConnection")
     ?? throw new InvalidOperationException(
-        "CarolaConnection baðlantý bilgisi bulunamadý.");
+        "The CarolaConnection connection string is missing.");
 
-// Entity Framework Core ve SQL Server baðlantýsý
+// Configure Entity Framework Core for SQL Server.
 builder.Services.AddDbContext<CarolaContext>(options =>
     options.UseSqlServer(connectionString));
 

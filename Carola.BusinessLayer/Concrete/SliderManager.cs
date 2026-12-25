@@ -39,7 +39,7 @@ namespace Carola.BusinessLayer.Concrete
         public async Task TUpdateAsync(Slider entity)
         {
             var slider = await _sliderDal.GetByIdAsync(entity.SliderId)
-                ?? throw new InvalidOperationException("Slider bulunamadı.");
+                ?? throw new InvalidOperationException("Slide not found.");
 
             ValidateSlider(entity);
 
@@ -57,7 +57,7 @@ namespace Carola.BusinessLayer.Concrete
         public async Task TDeleteAsync(int id)
         {
             var slider = await _sliderDal.GetByIdAsync(id)
-                ?? throw new InvalidOperationException("Slider bulunamadı.");
+                ?? throw new InvalidOperationException("Slide not found.");
 
             slider.IsActive = false;
 
@@ -74,26 +74,26 @@ namespace Carola.BusinessLayer.Concrete
 
             if (slider.Title.Length == 0 || slider.Title.Length > 150)
                 throw new InvalidOperationException(
-                    "Başlık 1–150 karakter arasında olmalıdır.");
+                    "The title must be between 1 and 150 characters.");
 
             if (slider.ImageUrl.Length > 500 || !IsSupportedUrl(slider.ImageUrl))
                 throw new InvalidOperationException(
-                    "Geçerli bir görsel adresi giriniz. Adres en fazla 500 karakter olabilir.");
+                    "Enter a valid image URL of up to 500 characters.");
 
             if (slider.DisplayOrder < 0)
                 throw new InvalidOperationException(
-                    "Gösterim sırası sıfır veya daha büyük olmalıdır.");
+                    "Display order must be zero or higher.");
 
             bool hasButtonText = !string.IsNullOrWhiteSpace(slider.ButtonText);
             bool hasButtonUrl = !string.IsNullOrWhiteSpace(slider.ButtonUrl);
 
             if (hasButtonText != hasButtonUrl)
                 throw new InvalidOperationException(
-                    "Buton kullanacaksanız metni ve bağlantıyı birlikte giriniz.");
+                    "Enter both the button text and URL, or leave both blank.");
 
             if (hasButtonUrl && !IsSupportedUrl(slider.ButtonUrl!))
                 throw new InvalidOperationException(
-                    "Geçerli bir buton bağlantısı giriniz.");
+                    "Enter a valid button URL.");
         }
 
         private static bool IsSupportedUrl(string value)

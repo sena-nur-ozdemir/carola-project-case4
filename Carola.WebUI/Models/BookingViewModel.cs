@@ -9,11 +9,13 @@ namespace Carola.WebUI.Models;
 
 public sealed class BookingViewModel
 {
-    [Range(1, int.MaxValue)] public int CarId { get; set; }
-    [Required, DataType(DataType.Date)] public DateTime? PickupDate { get; set; }
-    [Required, DataType(DataType.Date)] public DateTime? ReturnDate { get; set; }
-    [Required, EmailAddress, StringLength(254)] public string Email { get; set; } = "";
-    [StringLength(40), Phone] public string? Phone { get; set; }
+    [Range(1, int.MaxValue, ErrorMessage = "Select a car.")] public int CarId { get; set; }
+    [Required(ErrorMessage = "Select a pickup date."), DataType(DataType.Date)] public DateTime? PickupDate { get; set; }
+    [Required(ErrorMessage = "Select a return date."), DataType(DataType.Date)] public DateTime? ReturnDate { get; set; }
+    [Required(ErrorMessage = "Enter your email address."), EmailAddress(ErrorMessage = "Enter a valid email address."), StringLength(254)] public string Email { get; set; } = "";
+    [StringLength(40), Phone(ErrorMessage = "Enter a valid phone number.")] public string? Phone { get; set; }
+    [StringLength(50, ErrorMessage = "Coupon codes can contain up to 50 characters.")]
+    public string? CouponCode { get; set; }
     public IFormFile? LicenseImage { get; set; }
     public bool Consent { get; set; }
     [BindNever, ValidateNever] public Car Car { get; set; } = null!;

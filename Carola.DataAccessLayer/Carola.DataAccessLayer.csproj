@@ -15,6 +15,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="Carola.Checks" />
 		<ProjectReference Include="..\Carola.EntityLayer\Carola.EntityLayer.csproj" />
 	</ItemGroup>
 

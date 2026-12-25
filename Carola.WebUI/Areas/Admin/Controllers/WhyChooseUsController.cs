@@ -44,7 +44,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
             {
                 await _whyChooseUsService.TInsertAsync(ToEntity(form));
 
-                TempData["SuccessMessage"] = "Kayıt başarıyla eklendi.";
+                TempData["SuccessMessage"] = "Benefit added.";
 
                 return RedirectToAction(nameof(Index));
             }
@@ -93,7 +93,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
             {
                 await _whyChooseUsService.TUpdateAsync(ToEntity(form));
 
-                TempData["SuccessMessage"] = "Kayıt başarıyla güncellendi.";
+                TempData["SuccessMessage"] = "Benefit updated.";
 
                 return RedirectToAction(nameof(Index));
             }
@@ -116,7 +116,7 @@ namespace Carola.WebUI.Areas.Admin.Controllers
             {
                 await _whyChooseUsService.TDeleteAsync(id);
 
-                TempData["SuccessMessage"] = "Kayıt pasife alındı.";
+                TempData["SuccessMessage"] = "Benefit deactivated.";
             }
             catch (InvalidOperationException ex)
             {

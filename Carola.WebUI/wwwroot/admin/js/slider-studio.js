@@ -15,11 +15,11 @@
     }
     let previous = null;
     function update() {
-        document.querySelector('[data-preview-title]').textContent = fields.Title.value.trim() || 'Slider başlığı';
+        document.querySelector('[data-preview-title]').textContent = fields.Title.value.trim() || 'Slide title';
         document.querySelector('[data-preview-description]').textContent = fields.Description.value;
         document.querySelector('[data-preview-button-text]').textContent = fields.ButtonText.value;
         document.querySelector('[data-preview-button]').hidden = !fields.ButtonText.value.trim() || !safeUrl(fields.ButtonUrl.value);
-        current.textContent = fields.IsActive.checked ? 'Yayında' : 'Pasif';
+        current.textContent = fields.IsActive.checked ? 'Published' : 'Inactive';
         const url = safeUrl(fields.ImageUrl.value);
         if (url !== previous) {
             previous = url;

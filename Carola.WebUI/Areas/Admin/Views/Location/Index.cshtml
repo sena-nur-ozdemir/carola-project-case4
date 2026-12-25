@@ -1,14 +1,14 @@
 ﻿@model List<Location>
 
 @{
-    ViewData["Title"] = "Lokasyon Yönetimi";
+    ViewData["Title"] = "Location Management";
 }
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Lokasyon Yönetimi</h1>
+        <h1 class="page-title">Location Management</h1>
         <p class="page-subtitle">
-            Hizmet verdiğiniz şehir ve bölgeleri yönetin.
+            Manage the cities and areas you serve.
         </p>
     </div>
 
@@ -16,7 +16,7 @@
        asp-area="Admin"
        asp-controller="Location"
        asp-action="Create">
-        <i class="bi bi-plus-lg"></i> Yeni Lokasyon Ekle
+        <i class="bi bi-plus-lg"></i> Add Location
     </a>
 </div>
 
@@ -39,7 +39,7 @@
             </div>
             <div>
                 <div class="stat-value">@Model.Count</div>
-                <div class="stat-label">Toplam Lokasyon</div>
+                <div class="stat-label">Total locations</div>
             </div>
         </div>
     </div>
@@ -53,7 +53,7 @@
                 <div class="stat-value">
                     @Model.Count(x => x.IsActive)
                 </div>
-                <div class="stat-label">Aktif Lokasyon</div>
+                <div class="stat-label">Active locations</div>
             </div>
         </div>
     </div>
@@ -67,7 +67,7 @@
                 <div class="stat-value">
                     @Model.Count(x => !x.IsActive)
                 </div>
-                <div class="stat-label">Pasif Lokasyon</div>
+                <div class="stat-label">Inactive locations</div>
             </div>
         </div>
     </div>
@@ -77,14 +77,14 @@
 <div class="admin-table-panel">
 
     <div class="admin-table-heading">
-        <h2>Lokasyon Listesi</h2>
-        <span>@Model.Count kayıt</span>
+        <h2>Location List</h2>
+        <span>@Model.Count @(Model.Count == 1 ? "record" : "records")</span>
     </div>
 
     @if (Model.Count == 0)
     {
         <div class="brand-empty">
-            Henüz lokasyon kaydı bulunmuyor.
+            No locations yet.
         </div>
     }
     else
@@ -96,10 +96,10 @@
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Lokasyon</th>
-                        <th>Şehir</th>
-                        <th>Durum</th>
-                        <th class="text-end">İşlemler</th>
+                        <th>Location</th>
+                        <th>City</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
 
@@ -127,7 +127,7 @@
 
                                     <i class="bi @(location.IsActive ? "bi-check-circle" : "bi-pause-circle")"></i>
 
-                                    @(location.IsActive ? "Aktif" : "Pasif")
+                                    @(location.IsActive ? "Active" : "Inactive")
 
                                 </span>
                             </td>
@@ -142,7 +142,7 @@
                                        asp-route-id="@location.LocationId">
 
                                         <i class="bi bi-pencil"></i>
-                                        Düzenle
+                                        Edit
 
                                     </a>
 
@@ -153,12 +153,12 @@
                                               asp-action="Deactivate"
                                               asp-route-id="@location.LocationId"
                                               method="post"
-                                              onsubmit="return confirm('Bu lokasyonu pasife almak istiyor musunuz?');">
+                                              onsubmit="return confirm('Deactivate this location?');">
 
                                             <button type="submit"
                                                     class="card-btn del"
-                                                    title="Pasife al"
-                                                    aria-label="Lokasyonu pasife al">
+                                                    title="Deactivate"
+                                                    aria-label="Deactivate location">
 
                                                 <i class="bi bi-pause-circle"></i>
 

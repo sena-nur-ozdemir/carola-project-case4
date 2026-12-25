@@ -18,12 +18,12 @@ public sealed class ReservationOfferManager : IReservationOfferService
 
     public bool IsLiveDelivery => _sender.IsLiveDelivery;
 
-    public async Task<OfferDeliveryResult> TDispatchAsync(int reservationId)
+    public async Task<OfferDeliveryResult> TDispatchAsync(int reservationId, int expectedAttempts)
     {
-        if (reservationId <= 0) throw new InvalidOperationException("Geçersiz rezervasyon.");
-        var reservation = await _dal.ClaimOfferAsync(reservationId, _sender.IsLiveDelivery);
+        if (reservationId <= 0 || expectedAttempts < 0) throw new InvalidOperationException("Invalid booking or delivery attempt.");
+        var reservation = await _dal.ClaimOfferAsync(reservationId, expectedAttempts, _sender.IsLiveDelivery);
         if (reservation == null)
-            return new(OfferEmailStatus.None, "Teklif gönderime uygun değil, süresi dolmuş veya daha önce işlenmiş.");
+            return new(OfferEmailStatus.None, "This offer is ineligible, has expired or has already been processed.");
 
         OfferDeliveryResult result;
         try
@@ -32,11 +32,11 @@ public sealed class ReservationOfferManager : IReservationOfferService
         }
         catch (Exception)
         {
-            result = new(OfferEmailStatus.Failed, "Teklif hazırlanamadı veya gönderilemedi. Ayarları kontrol edin.");
+            result = new(OfferEmailStatus.Failed, "Unable to prepare or send the offer. Check the email settings.");
         }
 
         if (!await _dal.FinishOfferAsync(reservationId, reservation.OfferEmailAttempts, result.Status, result.Error))
-            throw new InvalidOperationException("Gönderim sonucu kaydedilemedi. Durumu kontrol edin.");
+            throw new InvalidOperationException("Unable to save the delivery result. Check the email status.");
 
         return result;
     }

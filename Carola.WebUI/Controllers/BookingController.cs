@@ -39,6 +39,25 @@ public sealed class BookingController : Controller
         return View(model);
     }
 
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("booking-coupon")]
+    [RequestSizeLimit(8192)]
+    public async Task<IActionResult> PreviewCoupon([FromForm] BookingViewModel model)
+    {
+        if (!ModelState.IsValid || string.IsNullOrWhiteSpace(model.CouponCode) ||
+            model.PickupDate is not DateTime pickup || model.ReturnDate is not DateTime dropoff)
+            return BadRequest();
+        try
+        {
+            var quote = await _reservations.TGetQuoteAsync(model.CarId, pickup, dropoff,
+                new CouponClaim(model.CouponCode, model.Email));
+            return Json(new { quote.DailyPrice, quote.OriginalTotal, quote.DiscountAmount, quote.TotalPrice });
+        }
+        catch (InvalidOperationException)
+        {
+            return BadRequest();
+        }
+    }
+
     [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting("booking-ocr")]
     [RequestSizeLimit(6 * 1024 * 1024)]
     [RequestFormLimits(MultipartBodyLengthLimit = 5 * 1024 * 1024 + 65536, MemoryBufferThreshold = 6 * 1024 * 1024)]
@@ -66,7 +85,19 @@ public sealed class BookingController : Controller
             var request = new ReservationRequest(model.CarId, quote.PickupDate, quote.ReturnDate,
                 identity.FirstName, identity.LastName, model.Email, model.Phone,
                 identity.BirthDate, identity.DriverLicenseIssueDate, identity.DriverLicenseClass)
-            { ExpectedDailyPrice = quote.DailyPrice };
+            { CouponCode = model.CouponCode };
+            if (request.GetCouponClaim() is { } claim)
+            {
+                var updated = await _reservations.TGetQuoteAsync(request.CarId, request.PickupDate, request.ReturnDate, claim);
+                if (updated.BranchId != quote.BranchId)
+                    throw new InvalidOperationException("The pickup branch has changed. Refresh the page and try again.");
+                quote = updated;
+            }
+            request = request with
+            {
+                ExpectedDailyPrice = quote.DailyPrice, ExpectedBranchId = quote.BranchId,
+                ExpectedCouponId = quote.AppliedCouponId, ExpectedDiscount = quote.DiscountAmount
+            };
             string owner = Request.Cookies[OwnerCookie] is { Length: 64 } cookie ? cookie : BookingReviewStore.NewToken();
             Response.Cookies.Append(OwnerCookie, owner, new CookieOptions
             {
@@ -133,7 +164,14 @@ public sealed class BookingController : Controller
             model.QuoteError = "Choose both rental dates.";
             return true;
         }
-        try { model.Quote = await _reservations.TGetQuoteAsync(model.CarId, model.PickupDate.Value, model.ReturnDate.Value); }
+        try
+        {
+            var quote = await _reservations.TGetQuoteAsync(model.CarId, model.PickupDate.Value, model.ReturnDate.Value);
+            if (quote.BranchId != car.BranchId)
+                model.QuoteError = "The pickup branch has changed. Refresh the page to review the new location.";
+            else
+                model.Quote = quote;
+        }
         catch (InvalidOperationException ex) { model.QuoteError = ex.Message; }
         return true;
     }

@@ -1,14 +1,14 @@
 ﻿@model List<Branch>
 
 @{
-    ViewData["Title"] = "Şube Yönetimi";
+    ViewData["Title"] = "Branch Management";
 }
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Şube Yönetimi</h1>
+        <h1 class="page-title">Branch Management</h1>
         <p class="page-subtitle">
-            Araç teslim ve kiralama şubelerinizi yönetin.
+            Manage your rental and pickup branches.
         </p>
     </div>
 
@@ -16,7 +16,7 @@
        asp-area="Admin"
        asp-controller="Branch"
        asp-action="Create">
-        <i class="bi bi-plus-lg"></i> Yeni Şube Ekle
+        <i class="bi bi-plus-lg"></i> Add Branch
     </a>
 </div>
 
@@ -39,7 +39,7 @@
             </div>
             <div>
                 <div class="stat-value">@Model.Count</div>
-                <div class="stat-label">Toplam Şube</div>
+                <div class="stat-label">Total branches</div>
             </div>
         </div>
     </div>
@@ -53,7 +53,7 @@
                 <div class="stat-value">
                     @Model.Count(x => x.IsActive)
                 </div>
-                <div class="stat-label">Aktif Şube</div>
+                <div class="stat-label">Active branches</div>
             </div>
         </div>
     </div>
@@ -67,7 +67,7 @@
                 <div class="stat-value">
                     @Model.Count(x => !x.IsActive)
                 </div>
-                <div class="stat-label">Pasif Şube</div>
+                <div class="stat-label">Inactive branches</div>
             </div>
         </div>
     </div>
@@ -82,7 +82,7 @@
                     @Model.Count(x => x.IsActive &&
                     x.IsAirportBranch)
                 </div>
-                <div class="stat-label">Aktif Havalimanı Şubesi</div>
+                <div class="stat-label">Active airport branches</div>
             </div>
         </div>
     </div>
@@ -92,14 +92,14 @@
 <div class="admin-table-panel">
 
     <div class="admin-table-heading">
-        <h2>Şube Listesi</h2>
-        <span>@Model.Count kayıt</span>
+        <h2>Branch List</h2>
+        <span>@Model.Count @(Model.Count == 1 ? "record" : "records")</span>
     </div>
 
     @if (Model.Count == 0)
     {
         <div class="brand-empty">
-            Henüz şube kaydı bulunmuyor.
+            No branches yet.
         </div>
     }
     else
@@ -110,11 +110,11 @@
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Şube</th>
-                        <th>Lokasyon</th>
-                        <th>Şube Türü</th>
-                        <th>Durum</th>
-                        <th class="text-end">İşlemler</th>
+                        <th>Branch</th>
+                        <th>Location</th>
+                        <th>Branch type</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
 
@@ -134,7 +134,7 @@
 
                                     <div>
                                         <strong>
-                                            @branch.BranchName
+                                            @EnglishDisplay.BranchName(branch.BranchName)
                                         </strong>
 
                                         @if (branch.IsFeatured)
@@ -142,7 +142,7 @@
                                             <div class="mt-1">
                                                 <span class="spec-chip brand-status-featured">
                                                     <i class="bi bi-star-fill"></i>
-                                                    Öne çıkan
+                                                    Featured
                                                 </span>
                                             </div>
                                         }
@@ -169,8 +169,8 @@
 
                         <td>
                             @(branch.IsAirportBranch
-                                                    ? "Havalimanı"
-                                                    : "Şehir Şubesi")
+                                                    ? "Airport"
+                                                    : "City branch")
                     </td>
 
                             <td>
@@ -178,7 +178,7 @@
 
                                     <i class="bi @(branch.IsActive ? "bi-check-circle" : "bi-pause-circle")"></i>
 
-                                    @(branch.IsActive ? "Aktif" : "Pasif")
+                                    @(branch.IsActive ? "Active" : "Inactive")
 
                                 </span>
                             </td>
@@ -193,7 +193,7 @@
                                        asp-route-id="@branch.BranchId">
 
                                         <i class="bi bi-pencil"></i>
-                                        Düzenle
+                                        Edit
 
                                     </a>
 
@@ -204,12 +204,12 @@
                                               asp-action="Deactivate"
                                               asp-route-id="@branch.BranchId"
                                               method="post"
-                                              onsubmit="return confirm('Bu şubeyi pasife almak istiyor musunuz?');">
+                                              onsubmit="return confirm('Deactivate this branch?');">
 
                                             <button type="submit"
                                                     class="card-btn del"
-                                                    title="Pasife al"
-                                                    aria-label="Şubeyi pasife al">
+                                                    title="Deactivate"
+                                                    aria-label="Deactivate branch">
 
                                                 <i class="bi bi-pause-circle"></i>
 

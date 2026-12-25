@@ -1,15 +1,15 @@
 ﻿@model List<Car>
 
 @{
-    ViewData["Title"] = "Araç Yönetimi";
-    var culture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    ViewData["Title"] = "Fleet Management";
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("en-GB");
 }
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Araç Yönetimi</h1>
+        <h1 class="page-title">Fleet Management</h1>
         <p class="page-subtitle">
-            Filonuzdaki araçları görüntüleyin ve yönetin.
+            View and manage the cars in your fleet.
         </p>
     </div>
 
@@ -17,7 +17,7 @@
        asp-area="Admin"
        asp-controller="Car"
        asp-action="Create">
-        <i class="bi bi-plus-lg"></i> Yeni Araç Ekle
+        <i class="bi bi-plus-lg"></i> Add Car
     </a>
 </div>
 
@@ -40,7 +40,7 @@
             </div>
             <div>
                 <div class="stat-value">@Model.Count</div>
-                <div class="stat-label">Toplam Araç</div>
+                <div class="stat-label">Total cars</div>
             </div>
         </div>
     </div>
@@ -54,7 +54,7 @@
                 <div class="stat-value">
                     @Model.Count(x => x.IsActive && !x.IsUnderMaintenance)
                 </div>
-                <div class="stat-label">Aktif ve Bakımda Olmayan</div>
+                <div class="stat-label">Active and in service</div>
             </div>
         </div>
     </div>
@@ -68,7 +68,7 @@
                 <div class="stat-value">
                     @Model.Count(x => x.IsActive && x.IsUnderMaintenance)
                 </div>
-                <div class="stat-label">Bakımda</div>
+                <div class="stat-label">Under maintenance</div>
             </div>
         </div>
     </div>
@@ -82,7 +82,7 @@
                 <div class="stat-value">
                     @Model.Count(x => !x.IsActive)
                 </div>
-                <div class="stat-label">Pasif Araç</div>
+                <div class="stat-label">Inactive cars</div>
             </div>
         </div>
     </div>
@@ -92,8 +92,8 @@
 @if (Model.Count == 0)
 {
     <div class="brand-empty">
-        Henüz araç kaydı bulunmuyor.
-        Yeni Araç Ekle butonu ile ilk aracınızı oluşturabilirsiniz.
+        No cars yet.
+        Select Add Car to get started.
     </div>
 }
 else
@@ -125,8 +125,8 @@ else
                     }
 
                 <span class="status-badge @(car.IsActive && !car.IsUnderMaintenance ? "available" : "rented")">
-                    @(!car.IsActive ? "Pasif" :
-                                    car.IsUnderMaintenance ? "Bakımda" : "Aktif")
+                    @(!car.IsActive ? "Inactive" :
+                                    car.IsUnderMaintenance ? "Under maintenance" : "Active")
             </span>
 
                     <span class="category-tag">
@@ -137,7 +137,7 @@ else
                         <span class="price-amount">
                             ₺@car.DailyPrice.ToString("N2", culture)
                         </span>
-                        <span class="price-unit">/ gün</span>
+                        <span class="price-unit">/ day</span>
                     </div>
 
                 </div>
@@ -158,17 +158,17 @@ else
 
                         <span class="spec-chip">
                             <i class="bi bi-fuel-pump"></i>
-                            @car.FuelType
+                            @PublicImage.Fuel(car.FuelType)
                         </span>
 
                         <span class="spec-chip">
                             <i class="bi bi-gear"></i>
-                            @car.TransmissionType
+                            @PublicImage.Transmission(car.TransmissionType)
                         </span>
 
                         <span class="spec-chip">
                             <i class="bi bi-people"></i>
-                            @car.SeatCount kişi
+                            @car.SeatCount @(car.SeatCount == 1 ? "seat" : "seats")
                         </span>
 
                         <span class="spec-chip">
@@ -185,7 +185,7 @@ else
 
                     <div class="car-year mt-3">
                         <i class="bi bi-geo-alt"></i>
-                        @car.Branch.Location.City - @car.Branch.BranchName
+                        @car.Branch.Location.City - @EnglishDisplay.BranchName(car.Branch.BranchName)
                     </div>
 
                 </div>
@@ -197,7 +197,7 @@ else
                        asp-controller="Car"
                        asp-action="Edit"
                        asp-route-id="@car.CarId">
-                        <i class="bi bi-pencil"></i> Düzenle
+                        <i class="bi bi-pencil"></i> Edit
                     </a>
 
             @if (car.IsActive)
@@ -207,12 +207,12 @@ else
                               asp-action="Deactivate"
                               asp-route-id="@car.CarId"
                               method="post"
-                              onsubmit="return confirm('Bu aracı pasife almak istiyor musunuz?');">
+                              onsubmit="return confirm('Deactivate this car?');">
 
                             <button type="submit"
                                     class="card-btn del"
-                                    title="Pasife al"
-                                    aria-label="Aracı pasife al">
+                                    title="Deactivate"
+                                    aria-label="Deactivate car">
                                 <i class="bi bi-pause-circle"></i>
                             </button>
 

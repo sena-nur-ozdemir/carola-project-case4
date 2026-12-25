@@ -27,45 +27,55 @@ public sealed class EfDemoContentDal : IDemoContentDal
     ];
     public EfDemoContentDal(CarolaContext db) => _db = db;
 
-    private static bool Same(string a, string b) => string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
-    private static bool MissingPhoto(string? url) => string.IsNullOrWhiteSpace(url) ||
-        url.StartsWith("/carola/assets/images/featured-car/", StringComparison.OrdinalIgnoreCase) ||
-        url.StartsWith("/carola/assets/images/popular-car/", StringComparison.OrdinalIgnoreCase) ||
-        url.StartsWith("/carola/assets/images/service/", StringComparison.OrdinalIgnoreCase) ||
-        url.StartsWith("/carola/assets/images/car-type/", StringComparison.OrdinalIgnoreCase) ||
-        url.StartsWith("/carola/assets/images/brands/", StringComparison.OrdinalIgnoreCase) ||
-        url.StartsWith("/carola/assets/images/sliders/", StringComparison.OrdinalIgnoreCase);
+    private static string NormalizeName(string name) => name.Trim().Replace('İ', 'I').Replace('ı', 'i');
+    private static bool Same(string a, string b) =>
+        string.Equals(NormalizeName(a), NormalizeName(b), StringComparison.OrdinalIgnoreCase);
 
-    // Explicit Development-only action: refresh known active demo records, never create
-    // or delete existing content here. The controller requires admin authentication.
+    internal sealed record DemoCarKey(string Plate, string Brand, string Model);
+
+    // Both development tools use the same transaction-scoped lock across application instances.
+    private Task LockDemoAsync(CancellationToken ct) => _db.Database.ExecuteSqlRawAsync("""
+        DECLARE @result int;
+        EXEC @result = sys.sp_getapplock @Resource = N'Carola.DemoContent',
+            @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000;
+        IF @result < 0 THROW 51000, 'Demo content is busy.', 1;
+        """, ct);
+
     public async Task<PortfolioImageResult> ApplyPortfolioImagesAsync(CancellationToken cancellationToken = default)
     {
         var ct = cancellationToken;
         await using var tx = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await LockDemoAsync(ct);
         var slides = await _db.Sliders.Where(x => x.IsActive).OrderBy(x => x.DisplayOrder)
             .ThenBy(x => x.SliderId).ToListAsync(ct);
         var categories = await _db.Categories.Where(x => x.IsActive).OrderBy(x => x.CategoryId).ToListAsync(ct);
+        var result = FillBlankImages(slides, categories);
+        await _db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return result;
+    }
+
+    internal static PortfolioImageResult FillBlankImages(List<Slider> slides, List<Category> categories)
+    {
         int updatedSlides = 0, updatedCategories = 0;
         foreach (var design in PortfolioSlides)
         {
-            var match = slides.FirstOrDefault(x => Same(x.Title, design.Title));
-            if (match != null && match.ImageUrl != Hero + design.Photo)
+            var matches = slides.Where(x => x.IsActive && Same(x.Title, design.Title)).ToList();
+            if (matches.Count == 1 && string.IsNullOrWhiteSpace(matches[0].ImageUrl))
             {
-                match.ImageUrl = Hero + design.Photo;
+                matches[0].ImageUrl = Hero + design.Photo;
                 updatedSlides++;
             }
         }
         foreach (var design in PortfolioCategories)
         {
-            var match = categories.FirstOrDefault(x => Same(x.CategoryName, design.Name));
-            if (match != null && match.ImageUrl != Fleet + design.Photo)
+            var matches = categories.Where(x => x.IsActive && Same(x.CategoryName, design.Name)).ToList();
+            if (matches.Count == 1 && string.IsNullOrWhiteSpace(matches[0].ImageUrl))
             {
-                match.ImageUrl = Fleet + design.Photo;
+                matches[0].ImageUrl = Fleet + design.Photo;
                 updatedCategories++;
             }
         }
-        await _db.SaveChangesAsync(ct);
-        await tx.CommitAsync(ct);
         return new PortfolioImageResult(updatedSlides, updatedCategories);
     }
 
@@ -73,13 +83,28 @@ public sealed class EfDemoContentDal : IDemoContentDal
     {
         var ct = cancellationToken;
         await using var tx = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await LockDemoAsync(ct);
         var brands = await _db.Brands.OrderBy(x => x.BrandId).ToListAsync(ct);
         var categories = await _db.Categories.OrderBy(x => x.CategoryId).ToListAsync(ct);
         var locations = await _db.Locations.OrderBy(x => x.LocationId).ToListAsync(ct);
         var branches = await _db.Branches.Include(x => x.Location).OrderBy(x => x.BranchId).ToListAsync(ct);
-        var cars = await _db.Cars.Include(x => x.Brand).OrderBy(x => x.CarId).ToListAsync(ct);
+        var cars = await _db.Cars.Select(x => new DemoCarKey(x.PlateNumber, x.Brand.BrandName, x.Model)).ToListAsync(ct);
+        var result = StageMissing(brands, categories, locations, branches, cars,
+            await _db.Sliders.AnyAsync(ct), await _db.WhyChooseUsItems.AnyAsync(ct));
+        await _db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return result;
+    }
+
+    // Stage inserts only. Existing rows, including empty images and inactive entries, stay untouched.
+    internal DemoContentResult StageMissing(List<Brand> brands, List<Category> categories,
+        List<Location> locations, List<Branch> branches, List<DemoCarKey> cars,
+        bool hasSlides, bool hasBenefits)
+    {
+        var plates = cars.Select(x => string.Concat(x.Plate.Where(c => !char.IsWhiteSpace(c))))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
         int addedCars = 0, addedBrands = 0, addedCategories = 0, addedLocations = 0,
-            addedBranches = 0, addedSliders = 0, addedBenefits = 0, imagesFilled = 0;
+            addedBranches = 0, addedSliders = 0, addedBenefits = 0;
 
         Brand BrandFor(string name, string country)
         {
@@ -93,32 +118,21 @@ public sealed class EfDemoContentDal : IDemoContentDal
         Category CategoryFor(string name, string image)
         {
             var match = categories.Where(c => Same(c.CategoryName, name)).OrderByDescending(c => c.IsActive).FirstOrDefault();
-            if (match != null)
-            {
-                if (MissingPhoto(match.ImageUrl)) { match.ImageUrl = image; imagesFilled++; }
-                return match;
-            }
+            if (match != null) return match;
             var category = new Category { CategoryName = name, ImageUrl = image, IsActive = true };
             categories.Add(category); _db.Categories.Add(category); addedCategories++;
             return category;
         }
 
-        Branch BranchFor(string name, string city, string image, bool airport)
+        Branch? BranchFor(string name, string city, string image, bool airport)
         {
             var match = branches.Where(b => Same(b.BranchName, name) && Same(b.Location.City, city))
                 .OrderByDescending(b => b.IsActive && b.Location.IsActive).FirstOrDefault();
-            if (match != null)
-            {
-                if (MissingPhoto(match.ImageUrl)) { match.ImageUrl = image; imagesFilled++; }
-                return match;
-            }
+            if (match != null) return match;
             var location = locations.Where(l => Same(l.City, city) && Same(l.LocationName, city))
                 .OrderByDescending(l => l.IsActive).FirstOrDefault();
-            if (location == null)
-            {
-
-                location = locations.FirstOrDefault(l => Same(l.City, city) && l.IsActive);
-            }
+            if (location is { IsActive: false }) return null;
+            location ??= locations.FirstOrDefault(l => Same(l.City, city) && l.IsActive);
             if (location == null)
             {
                 location = new Location { City = city, LocationName = city, IsActive = true };
@@ -155,21 +169,12 @@ public sealed class EfDemoContentDal : IDemoContentDal
         var sabiha = BranchFor("Sabiha Gökçen Havalimanı", "İstanbul", Places + "sabiha.jpg", true);
         var izmir = BranchFor("Adnan Menderes Havalimanı", "İzmir", Places + "izmir.jpg", true);
 
-        void CarFor(Brand brand, Category category, Branch branch, string model, string suffix,
+        void CarFor(Brand brand, Category category, Branch? branch, string model, string suffix,
             decimal price, int year, int seats, int luggage, int km, string fuel, string gear, string photo)
         {
             var plate = "DEMO-" + suffix;
-            var match = cars.FirstOrDefault(c => Same(c.PlateNumber, plate) ||
-                (Same(c.Brand.BrandName, brand.BrandName) && Same(c.Model, model)));
-            if (match != null)
-            {
-                if (Same(match.Brand.BrandName, brand.BrandName) && Same(match.Model, model) && MissingPhoto(match.ImageUrl))
-                { match.ImageUrl = Fleet + photo; imagesFilled++; }
-                return;
-            }
-
-
-            if (!brand.IsActive || !category.IsActive || !branch.IsActive || !branch.Location.IsActive) return;
+            if (branch == null || !brand.IsActive || !category.IsActive || !branch.IsActive || !branch.Location.IsActive) return;
+            if (cars.Any(x => Same(x.Brand, brand.BrandName) && Same(x.Model, model)) || !plates.Add(plate)) return;
             var car = new Car
             {
                 Brand = brand,
@@ -188,9 +193,8 @@ public sealed class EfDemoContentDal : IDemoContentDal
                 IsActive = true,
                 IsUnderMaintenance = false
             };
-            cars.Add(car); _db.Cars.Add(car); addedCars++;
+            _db.Cars.Add(car); addedCars++;
         }
-
 
         CarFor(bmw, luxury, kadikoy, "320i", "BMW320", 2600m, 2024, 5, 480, 15000, "Benzin", "Otomatik", "bmw-320i.jpg");
         CarFor(fiat, sedan, esenboga, "Egea", "EGEA", 1250m, 2024, 5, 520, 26000, "Benzin", "Manuel", "fiat-egea.jpg");
@@ -202,7 +206,7 @@ public sealed class EfDemoContentDal : IDemoContentDal
         CarFor(bmw, sport, istanbul, "420i", "BMW420", 3200m, 2024, 4, 440, 12000, "Benzin", "Otomatik", "bmw-420i.jpg");
         CarFor(toyota, truck, esenboga, "Hilux", "HILUX", 2900m, 2024, 5, 600, 24000, "Dizel", "Otomatik", "toyota-hilux.jpg");
 
-        if (!await _db.Sliders.AnyAsync(ct))
+        if (!hasSlides)
         {
             for (int i = 0; i < PortfolioSlides.Length; i++)
             {
@@ -220,7 +224,7 @@ public sealed class EfDemoContentDal : IDemoContentDal
                 addedSliders++;
             }
         }
-        if (!await _db.WhyChooseUsItems.AnyAsync(ct))
+        if (!hasBenefits)
         {
             string[] titles = ["Best Price Guarantee", "24/7 Customer Support", "Wide Range of Vehicles", "Easy and Fast Booking"];
             string[] descriptions = ["Find a rental that fits your budget.", "Our team is here to help with your rental.", "Choose from a wide range of comfortable vehicles.", "Select your vehicle and request a booking in a few steps."];
@@ -236,9 +240,7 @@ public sealed class EfDemoContentDal : IDemoContentDal
                 });
             addedBenefits = titles.Length;
         }
-        await _db.SaveChangesAsync(ct);
-        await tx.CommitAsync(ct);
         return new DemoContentResult(addedCars, addedBrands, addedCategories, addedLocations,
-            addedBranches, addedSliders, addedBenefits, imagesFilled);
+            addedBranches, addedSliders, addedBenefits);
     }
 }

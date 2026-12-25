@@ -38,7 +38,7 @@ namespace Carola.BusinessLayer.Concrete
             var brand = await _brandDal.GetByIdAsync(entity.BrandId);
 
             if (brand == null)
-                throw new InvalidOperationException("Marka bulunamadı.");
+                throw new InvalidOperationException("Brand not found.");
 
             await ValidateBrandAsync(entity);
 
@@ -56,7 +56,7 @@ namespace Carola.BusinessLayer.Concrete
             var brand = await _brandDal.GetByIdAsync(id);
 
             if (brand == null)
-                throw new InvalidOperationException("Marka bulunamadı.");
+                throw new InvalidOperationException("Brand not found.");
 
             brand.IsActive = false;
 
@@ -66,21 +66,21 @@ namespace Carola.BusinessLayer.Concrete
         private async Task ValidateBrandAsync(Brand entity)
         {
             if (string.IsNullOrWhiteSpace(entity.BrandName))
-                throw new InvalidOperationException("Marka adı boş olamaz.");
+                throw new InvalidOperationException("Enter a brand name.");
 
             entity.BrandName = entity.BrandName.Trim();
 
             if (entity.BrandName.Length < 2 ||
                 entity.BrandName.Length > 100)
                 throw new InvalidOperationException(
-                    "Marka adı 2-100 karakter arasında olmalıdır.");
+                    "The brand name must be between 2 and 100 characters.");
 
             bool exists = await _brandDal.ExistsByNameAsync(
                 entity.BrandName, entity.BrandId);
 
             if (exists)
                 throw new InvalidOperationException(
-                    "Bu marka zaten mevcut.");
+                    "This brand already exists.");
         }
     }
 }

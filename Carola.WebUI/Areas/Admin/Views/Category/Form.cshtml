@@ -6,8 +6,8 @@
     int? routeId = isEdit ? Model.CategoryId : null;
 
     ViewData["Title"] = isEdit
-        ? "Kategori Düzenle"
-        : "Yeni Kategori Ekle";
+        ? "Edit Category"
+        : "Add Category";
 }
 
 <div class="page-header">
@@ -16,7 +16,7 @@
         <h1 class="page-title">@ViewData["Title"]</h1>
 
         <p class="page-subtitle">
-            Araç kategorisi bilgilerini aşağıdaki formdan yönetin.
+            Manage the car category details below.
         </p>
     </div>
 
@@ -25,7 +25,7 @@
        asp-controller="Category"
        asp-action="Index">
 
-        <i class="bi bi-arrow-left"></i> Listeye Dön
+        <i class="bi bi-arrow-left"></i> Back to list
 
     </a>
 
@@ -50,7 +50,7 @@
 
             <input asp-for="CategoryName"
                    class="form-control"
-                   placeholder="Örn. SUV" />
+                   placeholder="e.g. SUV" />
 
             <span asp-validation-for="CategoryName"
                   class="text-danger"></span>
@@ -89,7 +89,7 @@
             <button type="submit"
                     class="btn-accent">
 
-                <i class="bi bi-check-lg"></i> Kaydet
+                <i class="bi bi-check-lg"></i> Save
 
             </button>
 
@@ -98,7 +98,7 @@
                asp-controller="Category"
                asp-action="Index">
 
-                İptal
+                Cancel
 
             </a>
 

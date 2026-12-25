@@ -40,7 +40,7 @@ namespace Carola.BusinessLayer.Concrete
 
             if (category == null)
                 throw new InvalidOperationException(
-                    "Kategori bulunamadı.");
+                    "Category not found.");
 
             await ValidateCategoryAsync(entity);
 
@@ -57,7 +57,7 @@ namespace Carola.BusinessLayer.Concrete
 
             if (category == null)
                 throw new InvalidOperationException(
-                    "Kategori bulunamadı.");
+                    "Category not found.");
 
             category.IsActive = false;
 
@@ -68,21 +68,21 @@ namespace Carola.BusinessLayer.Concrete
         {
             if (string.IsNullOrWhiteSpace(entity.CategoryName))
                 throw new InvalidOperationException(
-                    "Kategori adı boş olamaz.");
+                    "Enter a category name.");
 
             entity.CategoryName = entity.CategoryName.Trim();
 
             if (entity.CategoryName.Length < 2 ||
                 entity.CategoryName.Length > 100)
                 throw new InvalidOperationException(
-                    "Kategori adı 2-100 karakter arasında olmalıdır.");
+                    "The category name must be between 2 and 100 characters.");
 
             bool exists = await _categoryDal.ExistsByNameAsync(
                 entity.CategoryName, entity.CategoryId);
 
             if (exists)
                 throw new InvalidOperationException(
-                    "Bu kategori zaten mevcut.");
+                    "This category already exists.");
         }
     }
 }
