@@ -64,6 +64,13 @@
                             </li>
                         </ul>
                     </li>
+                    <li class="nav-item">
+                        <a class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "CarReview" ? "active" : "")"
+                           asp-area="Admin" asp-controller="CarReview" asp-action="Index">
+                            <i class="bi bi-chat-square-text"></i>
+                            <span class="nav-label">Car Reviews</span>
+                        </a>
+                    </li>
                     <li class="nav-item"><a class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Brand" ? "active" : "")" asp-area="Admin" asp-controller="Brand" asp-action="Index"><i class="bi bi-tags"></i><span class="nav-label">Brands</span></a></li>
                     <li class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Reservation" ? "open" : "")" id="menu-reservations">
                         <a href="#" onclick="toggleSubmenu('menu-reservations'); return false;"><i class="bi bi-calendar-check"></i><span class="nav-label">Bookings</span><i class="bi bi-chevron-right submenu-arrow"></i></a>
@@ -106,6 +113,13 @@
                 </ul>
                 <div class="nav-section-label">Site Management</div>
                 <ul class="list-unstyled">
+                    <li class="nav-item">
+                        <a class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "SiteSetting" ? "active" : "")"
+                           asp-area="Admin" asp-controller="SiteSetting" asp-action="Index">
+                            <i class="bi bi-gear"></i>
+                            <span class="nav-label">Site Settings</span>
+                        </a>
+                    </li>
                     <li class="nav-item">
                         <a class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Slider" ? "active" : "")"
                            asp-area="Admin" asp-controller="Slider" asp-action="Index">

@@ -22,6 +22,10 @@ public static class PublicImage
             ? uri.AbsoluteUri : null;
     }
 
+    public static string? HttpsUrl(string? value) =>
+        Uri.TryCreate(value?.Trim(), UriKind.Absolute, out var uri) &&
+        uri.Scheme == Uri.UriSchemeHttps && uri.UserInfo.Length == 0 ? uri.AbsoluteUri : null;
+
     public static string Fuel(string value) => value switch
     {
         "Benzin" => "Petrol",

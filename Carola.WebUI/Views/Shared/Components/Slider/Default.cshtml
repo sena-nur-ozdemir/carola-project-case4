@@ -1,5 +1,9 @@
 ﻿@model List<Carola.EntityLayer.Entities.Slider>
 
+@inject Carola.BusinessLayer.Abstract.ISiteSettingService SiteSettings
+@{
+    var siteName = (await SiteSettings.TGetCurrentAsync())?.SiteName ?? "Carola";
+}
 <section class="home-hero" aria-label="Rental offers" data-home-slider>
     @if (Model.Count > 0)
     {
@@ -14,7 +18,7 @@
                 <div class="home-hero-shade"></div>
                 <div class="container home-hero-inner">
                     <div class="home-hero-copy">
-                        <span class="home-hero-kicker">Carola · Car rental</span>
+                        <span class="home-hero-kicker">@siteName · Car rental</span>
                         @if (i == 0)
                         {
                             <h1>@item.Title</h1>

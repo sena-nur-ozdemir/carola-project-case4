@@ -1,0 +1,27 @@
+@model List<Carola.EntityLayer.Entities.CarReview>
+@using System.Globalization
+@if (Model.Count > 0)
+{
+    var average = Model.Average(x => x.Rating).ToString("0.0", CultureInfo.InvariantCulture);
+    <section class="car-reviews" aria-labelledby="reviews-title">
+        <div class="car-reviews-heading">
+            <h2 id="reviews-title">Car reviews</h2>
+            <span><strong>@average / 5</strong> · @Model.Count @(Model.Count == 1 ? "review" : "reviews")</span>
+        </div>
+        <div class="car-reviews-grid">
+            @foreach (var review in Model)
+            {
+                <article class="car-review">
+                    <div class="car-review-byline">
+                        <h3>@review.CustomerName</h3>
+                        <span class="car-review-stars" role="img" aria-label="@review.Rating out of 5 stars">
+                            @(new string('★', review.Rating))@(new string('☆', 5 - review.Rating))
+                        </span>
+                    </div>
+                    <time datetime="@review.CreatedDate.ToString("yyyy-MM-dd")">@review.CreatedDate.ToString("d MMM yyyy", CultureInfo.GetCultureInfo("en-GB"))</time>
+                    <p>@review.Comment</p>
+                </article>
+            }
+        </div>
+    </section>
+}

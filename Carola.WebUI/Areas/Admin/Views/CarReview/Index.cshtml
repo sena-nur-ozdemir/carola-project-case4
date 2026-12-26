@@ -1,0 +1,82 @@
+@model CarReviewListViewModel
+@{
+    ViewData["Title"] = "Car Reviews";
+}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Car Reviews</h1>
+        <p class="page-subtitle">Only published reviews appear on the selected car's details page.</p>
+    </div>
+    <a class="btn-accent" asp-action="Create" asp-route-carId="@Model.CarId">Add review</a>
+</div>
+@if (TempData["SuccessMessage"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<form asp-action="Index" method="get" class="brand-panel d-flex align-items-end gap-3 mb-4">
+    <div class="flex-grow-1">
+        <label asp-for="CarId" class="form-label">Filter by car</label>
+        <select asp-for="CarId" asp-items="Model.Cars" class="form-select">
+            <option value="">All cars</option>
+        </select>
+    </div>
+    <button type="submit" class="btn-outline">Filter</button>
+</form>
+<div class="admin-table-panel">
+    <div class="admin-table-heading">
+        <h2>Reviews (@Model.Reviews.Count)</h2>
+    </div>
+    @if (Model.Reviews.Count == 0)
+    {
+        <p class="p-4 mb-0">No reviews found.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="admin-data-table">
+                <thead>
+                    <tr><th>Car</th><th>Review</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var review in Model.Reviews)
+                    {
+                        <tr>
+                            <td>@review.Car.Brand.BrandName @review.Car.Model<br />@review.Car.PlateNumber</td>
+                            <td class="review-copy">
+                                <strong>@review.CustomerName</strong> · @review.Rating/5 · @review.CreatedDate.ToString("yyyy-MM-dd")
+                                <div>@review.Comment</div>
+                            </td>
+                            <td>
+                                <span class="table-status @(review.IsApproved ? "status-active" : "status-inactive")">
+                                    @(review.IsApproved ? "Published" : "Draft")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2 align-items-center">
+                                    <a asp-action="Edit" asp-route-id="@review.CarReviewId" class="card-btn edit">Edit</a>
+                                    <form method="post" asp-action="SetApproval" asp-route-id="@review.CarReviewId" asp-route-carId="@Model.CarId">
+                                        <button type="submit" name="approved" value="@(review.IsApproved ? "false" : "true")" class="card-btn detail">
+                                            @(review.IsApproved ? "Unpublish" : "Approve & publish")
+                                        </button>
+                                    </form>
+                                    @if (!review.IsApproved)
+                                    {
+                                        <form method="post" asp-action="Delete" asp-route-id="@review.CarReviewId" asp-route-carId="@Model.CarId"
+                                              onsubmit="return confirm('Permanently delete this draft?')">
+                                            <button type="submit" class="card-btn edit text-danger">Delete</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

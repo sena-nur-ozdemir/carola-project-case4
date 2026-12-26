@@ -1,11 +1,15 @@
-﻿<!DOCTYPE html>
+﻿@inject Carola.BusinessLayer.Abstract.ISiteSettingService SiteSettings
+@{
+    var siteName = (await SiteSettings.TGetCurrentAsync())?.SiteName ?? "Carola";
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>@ViewData["Title"] - Carola</title>
+    <title>@ViewData["Title"] - @siteName</title>
 
     <link href="/carola/assets/css/bootstrap.css" rel="stylesheet">
     <link href="/carola/assets/css/fontawesome-all.css" rel="stylesheet">
@@ -80,7 +84,7 @@
                 <div class="main_header_inner">
                     <div class="main_header_logo">
                         <figure>
-                            <a href="/"><img src="/carola/assets/images/logo-light.png" alt="Carola"></a>
+                            <a href="/"><img src="/carola/assets/images/logo-light.png" alt="@siteName"></a>
                         </figure>
                     </div>
                     <div class="main_header_menu menu_area">
@@ -116,7 +120,7 @@
                 <div class="main_header_inner">
                     <div class="main_header_logo">
                         <figure>
-                            <a href="/"><img src="/carola/assets/images/logo-light.png" alt="Carola"></a>
+                            <a href="/"><img src="/carola/assets/images/logo-light.png" alt="@siteName"></a>
                         </figure>
                     </div>
                     <div class="main_header_menu menu_area">
@@ -136,7 +140,7 @@
             <div class="menu-backdrop"></div>
             <div class="close-btn">X</div>
             <nav class="menu-box">
-                <div class="nav-logo"><a href="/"><img src="/carola/assets/images/mobile-logo.png" alt="" title=""></a></div>
+                <div class="nav-logo"><a href="/"><img src="/carola/assets/images/mobile-logo.png" alt="@siteName"></a></div>
                 <div class="menu-outer"><!--Here Menu Will Come Automatically Via Javascript / Same Menu as in Header--></div>
 
 

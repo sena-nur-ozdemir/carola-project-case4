@@ -32,5 +32,6 @@
                 <a asp-area="" asp-controller="Booking" asp-action="Index" asp-route-carId="@Model.CarId" asp-route-pickupDate="@pickup" asp-route-returnDate="@dropoff" class="btn-style-four">Book this car</a>
             </div>
         </div>
+        @await Component.InvokeAsync("CarReviews", new { carId = Model.CarId })
     </div>
 </section>

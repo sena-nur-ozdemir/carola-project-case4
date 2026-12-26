@@ -86,6 +86,8 @@ builder.Services.AddScoped<IBranchService, BranchManager>();
 //Car
 builder.Services.AddScoped<ICarDal, EfCarDal>();
 builder.Services.AddScoped<ICarService, CarManager>();
+builder.Services.AddScoped<ICarReviewDal, EfCarReviewDal>();
+builder.Services.AddScoped<ICarReviewService, CarReviewManager>();
 //Slider
 builder.Services.AddScoped<ISliderDal, EfSliderDal>();
 builder.Services.AddScoped<ISliderService, SliderManager>();

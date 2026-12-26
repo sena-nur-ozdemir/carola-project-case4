@@ -4,7 +4,9 @@ using Carola.DataAccessLayer.EntityFramework;
 using Carola.EntityLayer.Entities;
 using Carola.EntityLayer.Enums;
 using Carola.EntityLayer.Models;
+using Carola.WebUI.Areas.Admin.Models;
 using Carola.WebUI.Services;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -255,4 +257,43 @@ db.Sliders.Add(new Slider { Title = "Existing", IsActive = false });
 db.WhyChooseUsItems.Add(new WhyChooseUs { Title = "Existing", IsActive = true });
 Check("Inactive location and existing homepage sections respected",
     Stage() == new DemoContentResult(8, 3, 6, 3, 5, 0, 0));
+
+static bool ValidForm(object form) =>
+    Validator.TryValidateObject(form, new ValidationContext(form), new List<ValidationResult>(), true);
+
+var settingsForm = new SiteSettingFormViewModel
+{
+    SiteName = "  Demo  ", LogoUrl = "/carola/assets/images/footer-logo.png",
+    InstagramUrl = "https://example.invalid/profile"
+};
+Check("Site settings accept local branding and trim the name",
+    ValidForm(settingsForm) && settingsForm.ToEntity().SiteName == "Demo");
+settingsForm.LogoUrl = "//example.invalid/logo.png";
+Check("Reject protocol-relative logos", !ValidForm(settingsForm));
+settingsForm.LogoUrl = "javascript:void(0)";
+Check("Reject executable logo URLs", !ValidForm(settingsForm));
+settingsForm.LogoUrl = null;
+settingsForm.InstagramUrl = "https://user@example.invalid/";
+Check("Reject social links containing credentials", !ValidForm(settingsForm));
+settingsForm.InstagramUrl = null;
+settingsForm.SiteName = " ";
+Check("Require a site name", !ValidForm(settingsForm));
+
+var feedback = new CarReviewFormViewModel
+{
+    CarId = 1, CustomerName = "Fictional QA", Comment = new string('a', 1000)
+};
+foreach (var score in new[] { 0, 1, 5, 6 })
+{
+    feedback.Rating = score;
+    Check($"Review rating boundary {score}", ValidForm(feedback) == (score is 1 or 5));
+}
+feedback.Rating = 4;
+feedback.Comment += "x";
+Check("Reject reviews over 1000 characters", !ValidForm(feedback));
+feedback.Comment = " ";
+Check("Reject whitespace-only reviews", !ValidForm(feedback));
+feedback.Comment = "Test only";
+feedback.CarId = 0;
+Check("Review must refer to a car", !ValidForm(feedback));
 Console.WriteLine($"{checks} offline checks passed.");

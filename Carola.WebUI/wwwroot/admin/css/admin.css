@@ -1536,3 +1536,18 @@ a.btn-accent, a.btn-outline {
     #sidebar .sidebar-footer {
         flex-shrink: 0;
     }
+.brand-panel .form-text {
+    color: var(--text-muted);
+}
+
+.admin-data-table .review-copy {
+    white-space: normal;
+    min-width: 230px;
+    overflow-wrap: anywhere;
+}
+
+.admin-data-table .review-copy div {
+    white-space: pre-line;
+    color: var(--text-muted);
+    margin-top: 6px;
+}
