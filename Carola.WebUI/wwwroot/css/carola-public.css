@@ -433,6 +433,18 @@
         }
 }
 
+/* Align the outer rows and the nested fleet grid with Bootstrap's container padding. */
+@media (max-width: 1325px) {
+    .container > .row,
+    .carola-catalog .row > [class*="col-"] > .row {
+        --bs-gutter-x: 1.5rem;
+    }
+}
+
+.carola-filter .row.g-2 {
+    --bs-gutter-x: .5rem;
+}
+
 #footer {
     overflow-wrap: anywhere;
 }

@@ -31,6 +31,10 @@ secrets.json
 *.ldf
 *.bak
 *.trn
+*.bacpac
+*.dacpac
+*.bkp
+*.bak.*
 *.zip
 *.7z
 [Bb]ackups/
@@ -41,3 +45,16 @@ secrets.json
 MailPreview/
 *.eml
 /Carola.WebUI/wwwroot/uploads/
+
+# Keep private documents, customer exports and unreviewed demo captures local.
+/Carola.WebUI/App_Data/
+/Carola.WebUI/Uploads/
+/Carola.WebUI/wwwroot/documents/
+/Carola.WebUI/wwwroot/licenses/
+/Carola.WebUI/wwwroot/licences/
+/PrivateDocuments/
+/CustomerExports/
+/Screenshots/
+/DemoCaptures/
+*.eml.*
+*.msg

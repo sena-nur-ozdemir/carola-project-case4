@@ -141,6 +141,13 @@
             padding: 18px;
         }
 
+        .carola-booking .booking-panel .btn-style-four {
+            max-width: 100%;
+            padding-inline: 16px;
+            white-space: normal;
+            line-height: 1.3;
+        }
+
         .carola-booking .booking-summary {
             position: static;
         }
