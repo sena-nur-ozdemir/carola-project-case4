@@ -1,0 +1,42 @@
+<aside class="ca-chat" aria-label="Rental assistance">
+    <button type="button" id="ca-launch" aria-expanded="false" aria-controls="ca-panel" aria-label="Open Carola AI Assistant">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11a9 9 0 0 1-9 9c-1.4 0-2.7-.3-3.9-.9L3 21l1.7-5A9 9 0 1 1 21 11Z"/>
+            <path d="M8 10h8M8 14h5" stroke-linecap="round"/>
+        </svg>
+    </button>
+    <section id="ca-panel" aria-labelledby="ca-title" hidden>
+        <div class="ca-head">
+            <h2 id="ca-title">Carola <span>AI</span> Assistant</h2>
+            <button type="button" id="ca-reset">New chat</button>
+            <button type="button" id="ca-close" aria-label="Close assistant">&#215;</button>
+        </div>
+        <div id="ca-feed" role="log" aria-live="polite" aria-label="Conversation" tabindex="0">
+            <div class="ca-welcome">
+                <strong>Where are you heading?</strong>
+                <p>Tell me who’s travelling and where. Include your budget in TRY per day or for the whole trip.</p>
+                <div class="ca-prompts">
+                    <button type="button">Family car for 5 people</button>
+                    <button type="button">Cheapest automatic car</button>
+                    <button type="button">How do I use a coupon?</button>
+                </div>
+            </div>
+        </div>
+        <form id="ca-form" asp-controller="Assistant" asp-action="Ask" method="post" autocomplete="off">
+            <details>
+                <summary>Rental dates</summary>
+                <div class="ca-dates">
+                    <label>Pickup<input type="date" id="ca-from" min="@DateTime.Today.ToString("yyyy-MM-dd")" /></label>
+                    <label>Return<input type="date" id="ca-until" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" /></label>
+                </div>
+            </details>
+            <div class="ca-compose">
+                <input type="text" id="ca-question" placeholder="Ask about a car or booking…" aria-label="Message" maxlength="400" />
+                <button type="submit" aria-label="Send message">
+                    <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 21V4M4 12l8-8 8 8"/></svg>
+                </button>
+            </div>
+            <small>Local AI · Never share personal details or codes.</small>
+        </form>
+    </section>
+</aside>

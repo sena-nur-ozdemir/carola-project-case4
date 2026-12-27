@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="~/css/carola-public.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/carola-booking.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/carola-home.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/carola-assistant.css" asp-append-version="true" />
 
     <!-- Fav Icon -->
     <link rel="shortcut icon" href="/carola/assets/images/favicon.png" type="image/x-icon">
@@ -153,6 +154,7 @@
     @RenderBody()
 
     @await Component.InvokeAsync("Footer")
+    <partial name="_CarolaAssistant" />
 
     <!-- Scroll to Top -->
     <button class="scroll-top scroll-to-target" data-target="html">
@@ -177,6 +179,7 @@
     <script src="/carola/assets/js/main.js"></script>
     <script src="/carola/assets/js/booking-form.js"></script>
     <script src="~/js/carola-home.js" asp-append-version="true"></script>
+    <script src="~/js/carola-assistant.js" asp-append-version="true"></script>
     <!-- End Include Js -->
 
     <script src="~/js/validation-messages.js" asp-append-version="true"></script>

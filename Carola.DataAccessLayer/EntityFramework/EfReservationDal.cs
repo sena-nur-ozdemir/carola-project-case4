@@ -13,7 +13,6 @@ namespace Carola.DataAccessLayer.EntityFramework;
 public class EfReservationDal : IReservationDal
 {
     private readonly CarolaContext _context;
-    private const decimal MaxMoney = 9999999999.99m;
 
     public EfReservationDal(CarolaContext context) => _context = context;
 
@@ -29,9 +28,7 @@ public class EfReservationDal : IReservationDal
             throw new InvalidOperationException("This vehicle is already reserved for those dates.");
 
         int days = (dropoff - pickup).Days;
-        decimal total = car.DailyPrice * days;
-        if (days < 1 || car.DailyPrice <= 0 || total > MaxMoney)
-            throw new InvalidOperationException("The rental price or dates are invalid.");
+        decimal total = ReservationQuote.CalculateTotal(car.DailyPrice, days);
         var quote = new ReservationQuote(carId, car.BranchId, pickup, dropoff, days, car.DailyPrice, total);
         if (coupon == null) return quote;
 

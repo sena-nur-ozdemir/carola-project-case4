@@ -296,4 +296,109 @@ Check("Reject whitespace-only reviews", !ValidForm(feedback));
 feedback.Comment = "Test only";
 feedback.CarId = 0;
 Check("Review must refer to a car", !ValidForm(feedback));
+
+var trip = new AssistantPreferences();
+AssistantRequest.ReadNumbers("two adults and a 10-year-old child, under 2,000 try per day for 3 days", trip);
+Check("Family seats exclude age and duration", trip.Seats == 3 && trip.Days == 3);
+Check("Daily budget is separate from duration", trip.Budget == 2000 && !trip.TotalBudget);
+AssistantRequest.ReadNumbers("budget of 5100 tl total", trip);
+Check("Follow-up keeps prior duration", trip.TotalBudget && trip.Budget == 5100 && trip.Days == 3);
+AssistantRequest.ReadNumbers("from 2031-04-01 to 2031-04-05", trip);
+Check("Dated request replaces estimated duration", trip.Days == 4 && trip.Pickup == new DateTime(2031, 4, 1));
+Check("Assistant and booking share total calculation", ReservationQuote.CalculateTotal(1250.50m, 4) == 5002m);
+MustReject("Reject a zero day estimate", () => ReservationQuote.CalculateTotal(10, 0));
+MustReject("Reject excessive price", () => ReservationQuote.CalculateTotal(9999999999.99m, 2));
+MustReject("Reject incomplete dates", () => AssistantRequest.ReadNumbers("on 2031-05-01", new()));
+MustReject("Reject malformed calendar date", () => AssistantRequest.ReadNumbers("2031-02-31 to 2031-03-04", new()));
+MustReject("Reject reversed range", () => AssistantRequest.ReadNumbers("2031-04-02 to 2031-04-01", new()));
+MustReject("Reject unsupported currency", () => AssistantRequest.ReadNumbers("under 120 usd", new()));
+MustReject("Keep email out of prompts", () => AssistantRequest.SafeRequest("qa@example.invalid"));
+MustReject("Keep driver numbers out of prompts", () => AssistantRequest.SafeRequest("12345678901"));
+MustReject("Keep coupon codes out of prompts", () => AssistantRequest.SafeRequest("carola-aaaabbbbcccc"));
+Check("Only safe travel words reach model", AssistantRequest.SafeRequest("fictionalname family car 2029-01-03") == "family car");
+Check("Turkish location matching", AssistantRequest.Normalize("İSTANBUL Kadıköy Gökçen") == "istanbul kadikoy gokcen");
+var demoCars = db.Cars.Local.ToList();
+var preferences = new AssistantPreferences();
+AssistantRequest.ReadFleet("toyota automatic hybrid suv in istanbul", preferences, demoCars);
+Check("Car specifications and city", preferences.Brand == "Toyota" && preferences.City == "İstanbul"
+    && preferences.Category == "SUV" && preferences.Transmission == "Otomatik" && preferences.Fuel == "Hibrit");
+AssistantRequest.ReadFleet("istanbul airport", preferences, demoCars);
+Check("Follow-up airport filter", preferences.Airport && preferences.Branch == "İstanbul Havalimanı" && preferences.Brand == "Toyota");
+foreach (var branch in new[] { "Kadıköy", "Kadikoy" })
+{
+    var query = AssistantRequest.Normalize($"Is the BMW 320i available at {branch} City Centre for my selected dates? 2026-12-28 to 2026-12-29");
+    var dateFilters = new AssistantPreferences();
+    AssistantRequest.ReadNumbers(query, dateFilters);
+    AssistantRequest.ReadFleet(query, dateFilters, demoCars);
+    Check($"Selected dates, model and branch in {branch}", dateFilters.Brand == "BMW" && dateFilters.Model == "320i"
+        && dateFilters.Branch == "Kadıköy Merkez" && dateFilters.City == "İstanbul" && dateFilters.Budget == null
+        && dateFilters.Pickup == new DateTime(2026, 12, 28) && dateFilters.Return == new DateTime(2026, 12, 29));
+}
+foreach (var city in new[] { "Istanbul", "İstanbul" })
+{
+    var dateFilters = new AssistantPreferences();
+    AssistantRequest.ReadFleet(AssistantRequest.Normalize($"Find a BMW in {city} for my selected dates."), dateFilters, demoCars);
+    Check($"Brand search in {city} without a budget", dateFilters.Brand == "BMW" && dateFilters.City == "İstanbul"
+        && dateFilters.Branch == null && dateFilters.Model == null && dateFilters.Budget == null);
+}
+MustReject("Date qualifiers do not hide unknown brands", () => AssistantRequest.ReadFleet("unknownbrand for my chosen dates", new(), demoCars));
+MustReject("Unknown brand is not silently ignored", () => AssistantRequest.ReadFleet("unknownbrand suv", new(), demoCars));
+var durationBudget = new AssistantPreferences();
+AssistantRequest.ReadNumbers("a budget of 5000 try for three days", durationBudget);
+Check("Trip budget with duration defaults to total", durationBudget.TotalBudget && durationBudget.Days == 3);
+AssistantRequest.ReadNumbers("instead 2000 try per day", durationBudget);
+Check("Explicit daily budget overrides total", !durationBudget.TotalBudget && durationBudget.Budget == 2000);
+
+// Simulate transport failures here. Actual inference is tested separately with local Ollama.
+var transport = new AssistantTestHandler();
+using var localHttp = new HttpClient(transport) { BaseAddress = new Uri("http://127.0.0.1:11434/") };
+var advisor = new OllamaClient(localHttp);
+var safeWords = AssistantRequest.SafeRequest("fictionalname two adults in fictionalcity 2031-05-12");
+try
+{
+    await advisor.InterpretAsync(safeWords, default);
+    throw new Exception("Assistant accepted malformed model output");
+}
+catch (System.Text.Json.JsonException)
+{
+    Check("Malformed model output rejected", true);
+}
+Check("Model input excludes private text and dates", transport.LastRequest.Contains("two adults")
+    && !transport.LastRequest.Contains("fictional") && !transport.LastRequest.Contains("2031"));
+transport.Content = "99";
+try
+{
+    await advisor.PickAsync(["economy"], [new(1500m, 5, 410, true, 2024)], default);
+    throw new Exception("Assistant accepted an invented candidate");
+}
+catch (System.Text.Json.JsonException)
+{
+    Check("Model cannot choose outside the verified shortlist", true);
+}
+transport.Content = null;
+try
+{
+    await advisor.InterpretAsync("family car", default);
+    throw new Exception("Assistant returned a fabricated fallback");
+}
+catch (HttpRequestException)
+{
+    Check("Unavailable local model produces no recommendation", true);
+}
 Console.WriteLine($"{checks} offline checks passed.");
+
+class AssistantTestHandler : HttpMessageHandler
+{
+    public string LastRequest { get; private set; } = "";
+    public string? Content { get; set; } = "invalid json";
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+    {
+        LastRequest = await request.Content!.ReadAsStringAsync(token);
+        if (Content == null) throw new HttpRequestException("Simulated offline model");
+        return new HttpResponseMessage
+        {
+            Content = System.Net.Http.Json.JsonContent.Create(new { done_reason = "stop", message = new { content = Content } })
+        };
+    }
+}
