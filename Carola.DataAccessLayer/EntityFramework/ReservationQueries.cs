@@ -5,18 +5,17 @@ namespace Carola.DataAccessLayer.EntityFramework;
 
 internal static class ReservationQueries
 {
-    // Listing eligibility is independent of the requested rental dates.
     internal static IQueryable<Car> ListedForRental(this IQueryable<Car> cars) =>
         cars.Where(c => c.IsActive && !c.IsUnderMaintenance &&
             c.Brand.IsActive && c.Category.IsActive && c.Branch.IsActive && c.Branch.Location.IsActive);
 
-    // Keep this predicate aligned with the filtered unique index in CarolaContext.
+    // Bu durumlar CarolaContext içindeki kupon indeksinin filtresiyle aynı olmalı.
     internal static IQueryable<int> UsedCoupons(this IQueryable<Reservation> bookings) =>
         bookings.Where(r => r.AppliedCouponId != null &&
             (r.Status == ReservationStatus.Pending || r.Status == ReservationStatus.Approved ||
              r.Status == ReservationStatus.Completed)).Select(r => r.AppliedCouponId!.Value);
 
-    // A car can be picked up on another rental's return date.
+    // Araç, iade edildiği gün tekrar kiralanabilir.
     internal static IQueryable<Reservation> Overlapping(this IQueryable<Reservation> bookings,
         DateTime pickup, DateTime dropoff) =>
         bookings.Where(r => (r.Status == ReservationStatus.Pending || r.Status == ReservationStatus.Approved)

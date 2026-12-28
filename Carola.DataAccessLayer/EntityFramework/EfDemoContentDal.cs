@@ -33,7 +33,7 @@ public class EfDemoContentDal : IDemoContentDal
 
     internal sealed record DemoCarKey(string Plate, string Brand, string Model);
 
-    // Both development tools use the same transaction-scoped lock across application instances.
+    // Örnek veri ve görsel ekleme işlemleri aynı kilidi kullanır.
     private Task LockDemoAsync(CancellationToken ct) => _db.Database.ExecuteSqlRawAsync("""
         DECLARE @result int;
         EXEC @result = sys.sp_getapplock @Resource = N'Carola.DemoContent',
@@ -96,7 +96,7 @@ public class EfDemoContentDal : IDemoContentDal
         return result;
     }
 
-    // Stage inserts only. Existing rows, including empty images and inactive entries, stay untouched.
+    // Pasif kayıtlar ve görseli boş bırakılan araçlar da korunur.
     internal DemoContentResult StageMissing(List<Brand> brands, List<Category> categories,
         List<Location> locations, List<Branch> branches, List<DemoCarKey> cars,
         bool hasSlides, bool hasBenefits)

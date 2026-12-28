@@ -285,7 +285,6 @@
     }
 
 
-/* Final homepage polish: keep the template palette and sections, align dynamic content. */
 #categories .car-type-outer-box {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -433,7 +432,6 @@
         }
 }
 
-/* Align the outer rows and the nested fleet grid with Bootstrap's container padding. */
 @media (max-width: 1325px) {
     .container > .row,
     .carola-catalog .row > [class*="col-"] > .row {

@@ -39,7 +39,6 @@ namespace Carola.DataAccessLayer.Context
         {
             base.OnModelCreating(modelBuilder);
 
-            // BRAND
             modelBuilder.Entity<Brand>()
                 .Property(x => x.BrandName)
                 .HasMaxLength(100);
@@ -48,7 +47,6 @@ namespace Carola.DataAccessLayer.Context
                 .HasIndex(x => x.BrandName)
                 .IsUnique();
 
-            // CAR
             modelBuilder.Entity<Car>()
                 .Property(x => x.PlateNumber)
                 .HasMaxLength(20);
@@ -61,7 +59,6 @@ namespace Carola.DataAccessLayer.Context
                 .Property(x => x.DailyPrice)
                 .HasPrecision(12, 2);
 
-            // RESERVATION PRICE
             modelBuilder.Entity<Reservation>()
                 .Property(x => x.DailyPriceSnapshot)
                 .HasPrecision(12, 2);
@@ -80,7 +77,7 @@ namespace Carola.DataAccessLayer.Context
                 .HasForeignKey(x => x.AppliedCouponId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Pending, Approved and Completed hold the code. Keep cancelled/rejected history.
+            // İptal ve ret kayıtları kuponun tekrar kullanılmasını engellemez.
             modelBuilder.Entity<Reservation>()
                 .HasIndex(x => x.AppliedCouponId)
                 .IsUnique()
@@ -93,63 +90,54 @@ namespace Carola.DataAccessLayer.Context
                     "([AppliedCouponId] IS NOT NULL AND [DiscountAmount] IS NOT NULL " +
                     "AND [DiscountAmount] > 0 AND [TotalPrice] >= 0)"));
 
-            // LOCATION -> BRANCH
             modelBuilder.Entity<Branch>()
                 .HasOne(x => x.Location)
                 .WithMany(x => x.Branches)
                 .HasForeignKey(x => x.LocationId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // BRAND -> CAR
             modelBuilder.Entity<Car>()
                 .HasOne(x => x.Brand)
                 .WithMany(x => x.Cars)
                 .HasForeignKey(x => x.BrandId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // CATEGORY -> CAR
             modelBuilder.Entity<Car>()
                 .HasOne(x => x.Category)
                 .WithMany(x => x.Cars)
                 .HasForeignKey(x => x.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // BRANCH -> CAR
             modelBuilder.Entity<Car>()
                 .HasOne(x => x.Branch)
                 .WithMany(x => x.Cars)
                 .HasForeignKey(x => x.BranchId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // CUSTOMER -> RESERVATION
             modelBuilder.Entity<Reservation>()
                 .HasOne(x => x.Customer)
                 .WithMany(x => x.Reservations)
                 .HasForeignKey(x => x.CustomerId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // CAR -> RESERVATION
             modelBuilder.Entity<Reservation>()
                 .HasOne(x => x.Car)
                 .WithMany()
                 .HasForeignKey(x => x.CarId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // PICKUP BRANCH -> RESERVATION
             modelBuilder.Entity<Reservation>()
                 .HasOne(x => x.PickupBranch)
                 .WithMany()
                 .HasForeignKey(x => x.PickupBranchId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // RETURN BRANCH -> RESERVATION
             modelBuilder.Entity<Reservation>()
                 .HasOne(x => x.ReturnBranch)
                 .WithMany()
                 .HasForeignKey(x => x.ReturnBranchId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // RESERVATION DATE SEARCH
             modelBuilder.Entity<Reservation>()
                 .HasIndex(x => new
                 {
@@ -158,7 +146,6 @@ namespace Carola.DataAccessLayer.Context
                     x.ReturnDate
                 });
 
-            // CAR -> IMAGES
             modelBuilder.Entity<CarImage>()
                 .HasOne(x => x.Car)
                 .WithMany()
@@ -169,7 +156,6 @@ namespace Carola.DataAccessLayer.Context
                 .Property(x => x.ImageUrl)
                 .HasMaxLength(500);
 
-            // CAR -> REVIEWS
             modelBuilder.Entity<CarReview>()
                 .HasOne(x => x.Car)
                 .WithMany()
@@ -185,7 +171,7 @@ namespace Carola.DataAccessLayer.Context
                     "CK_CarReviews_Rating",
                     "[Rating] BETWEEN 1 AND 5"));
 
-            // One coupon per approved reservation; older records have no coupon.
+            // Eski rezervasyonlarda kupon bulunmayabilir.
             modelBuilder.Entity<Reservation>()
                 .HasOne(r => r.OfferCoupon)
                 .WithOne()
@@ -196,7 +182,6 @@ namespace Carola.DataAccessLayer.Context
                 .Property(r => r.OfferEmailError)
                 .HasMaxLength(250);
 
-            // COUPON
             modelBuilder.Entity<Coupon>()
                 .Property(x => x.Code)
                 .HasMaxLength(50);
@@ -214,7 +199,6 @@ namespace Carola.DataAccessLayer.Context
                     "CK_Coupons_DiscountPercent",
                     "[DiscountPercent] > 0 AND [DiscountPercent] <= 100"));
 
-            // SLIDER
             modelBuilder.Entity<Slider>()
                 .Property(x => x.Title)
                 .HasMaxLength(150);
@@ -223,7 +207,6 @@ namespace Carola.DataAccessLayer.Context
                 .Property(x => x.ImageUrl)
                 .HasMaxLength(500);
 
-            // WHY CHOOSE US
             modelBuilder.Entity<WhyChooseUs>()
                 .Property(x => x.Title)
                 .HasMaxLength(150);

@@ -12,7 +12,6 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using static Carola.EntityLayer.Enums.ReservationStatus;
 
-// Run with dotnet run --project tests/Carola.Checks. No connection string or mail sender.
 var checks = 0;
 void Check(string name, bool passed)
 {
@@ -125,7 +124,6 @@ EfReservationDal.CheckTransition(past, Approved, Completed);
 EfReservationDal.ApplyReview(past, Completed, null, now);
 Check("Completion keeps next rental offer", past.OfferCoupon.IsValidAt(now));
 
-// Only translate queries and inspect tracked objects. Never call SaveChanges.
 using var db = new CarolaContext(new DbContextOptionsBuilder<CarolaContext>().UseSqlServer().Options);
 Check("EF model matches migration snapshot", !db.Database.HasPendingModelChanges());
 var conflicts = db.Reservations.Overlapping(start, end);
@@ -134,7 +132,7 @@ Check("Availability translates to SQL Server", search.ToQueryString().Contains("
 Check("Offer checks translate to SQL Server", db.Reservations.EligibleForOffer(1, 0, false, now)
     .ToQueryString().Contains("ValidUntil"));
 
-// Generate migration SQL in memory. No database connection is configured.
+// Migration sorguları veritabanına bağlanmadan oluşturulur.
 var sql = db.GetService<IMigrator>().GenerateScript("AddReservationOffers", "AddCouponRedemption");
 Check("Redemption migration only adds nullable booking fields",
     sql.Contains("[AppliedCouponId] int NULL") && sql.Contains("[DiscountAmount] decimal(12,2) NULL") &&
@@ -349,7 +347,7 @@ Check("Trip budget with duration defaults to total", durationBudget.TotalBudget 
 AssistantRequest.ReadNumbers("instead 2000 try per day", durationBudget);
 Check("Explicit daily budget overrides total", !durationBudget.TotalBudget && durationBudget.Budget == 2000);
 
-// Simulate transport failures here. Actual inference is tested separately with local Ollama.
+// Burada bağlantı hatalarını gerçek modele istek göndermeden deniyoruz.
 var transport = new AssistantTestHandler();
 using var localHttp = new HttpClient(transport) { BaseAddress = new Uri("http://127.0.0.1:11434/") };
 var advisor = new OllamaClient(localHttp);

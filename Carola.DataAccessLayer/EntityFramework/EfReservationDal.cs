@@ -47,11 +47,11 @@ public class EfReservationDal : IReservationDal
         await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         try
         {
-            // Queue writers for the same car before checking even an empty booking range.
+            // İlk rezervasyonda bile aynı araca gelen talepleri sıraya alıyoruz.
             await _context.Database.SqlQuery<int>(
                 $"SELECT [CarId] AS [Value] FROM [Cars] WITH (UPDLOCK, HOLDLOCK) WHERE [CarId] = {request.CarId}")
                 .SingleOrDefaultAsync();
-            // Two bookings for different cars may still compete for one offer.
+            // Farklı araçlar için aynı kupon kullanılmak istenebilir.
             if (request.ExpectedCouponId is int couponId)
             {
                 await _context.Database.SqlQuery<int>(

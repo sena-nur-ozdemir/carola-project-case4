@@ -1,8 +1,10 @@
-# 🚗 Carola Rent A Car | Araç Kiralama ve Rezervasyon Yönetim Sistemi – Bootcamp Case #4
+# 🚗 Carola – Yapay Zeka Destekli Araç Kiralama ve Rezervasyon Yönetim Sistemi | Bootcamp Case #4
 
 **Carola**, M&Y Yazılım Eğitim Akademi bünyesinde Murat Yücedağ eğitmenliğinde katıldığım **.NET Full Stack Bootcamp** kapsamında geliştirdiğim **4. Case projemdir.**
 
 Bu projede **ASP.NET Core MVC**, **Entity Framework Core** ve **SQL Server** kullanarak araç aramadan rezervasyon onayına, ehliyet bilgilerinin okunmasından indirim kuponunun bir sonraki kiralamada kullanılmasına kadar araç kiralama sürecini uçtan uca ele aldım. Kullanıcı arayüzünü ve admin panelini İngilizce hazırladım.
+
+Kullanıcı arayüzü ve admin paneli **responsive tasarım** sayesinde mobil, tablet ve masaüstü ekranlara uyum sağlıyor. Carola’yı eğitim ve portföy amacıyla geliştirdim. Uygulama kiralama tutarını ve indirimleri hesaplıyor, gerçek ödeme almıyor.
 
 ## 🎯 Projenin Amacı
 
@@ -151,3 +153,44 @@ dotnet run --project tests/Carola.Checks
 Gerçek model bağlantısını, OCR ile rezervasyon oluşturmayı, onay e-postasının teslimini ve kuponun ikinci rezervasyonda kullanılmasını ayrıca uygulama üzerinden doğruladım.
 
 > Yerel ayarlar, yönetici ve SMTP parolaları, veritabanı yedekleri, e-posta çıktıları ve kişisel belgeler depoya dahil edilmemiştir.
+
+---
+
+## 📸 Proje Ekran Görüntüleri
+
+<details>
+<summary><b>🚗 1. Ana Sayfa ve Araç Kataloğu</b></summary>
+
+</details>
+
+<details>
+<summary><b>🤖 2. Carola AI Assistant</b></summary>
+
+</details>
+
+<details>
+<summary><b>🪪 3. OCR ve Rezervasyon Süreci</b></summary>
+
+</details>
+
+<details>
+<summary><b>📧 4. SMTP E-posta ve %30 Kupon Sistemi</b></summary>
+
+</details>
+
+<details>
+<summary><b>🛡️ 5. Admin Paneli ve Yönetim Ekranları</b></summary>
+
+</details>
+
+---
+
+## 🎓 Eğitim
+
+M&Y Yazılım Eğitim Akademi’nin **.NET Full Stack Bootcamp** programında öğrendiğim katmanlı mimariyi bu projede araç kiralama sürecine uyguladım. Eğitim boyunca bilgi ve deneyimlerini bizlerle paylaşan **Murat Yücedağ** hocama teşekkür ederim.
+
+---
+
+## 👩‍💻 Developer
+
+**Sena Nur Özdemir** — [GitHub Profilim](https://github.com/sena-nur-ozdemir)

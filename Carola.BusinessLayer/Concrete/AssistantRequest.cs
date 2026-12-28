@@ -157,7 +157,7 @@ public static class AssistantRequest
         var known = fleet.SelectMany(c => new[] { c.Brand.BrandName, c.Model, c.Category.CategoryName,
             c.Branch.BranchName, c.Branch.Location.City }).SelectMany(x => Regex.Matches(Normalize(x), "[a-z]+").Select(m => m.Value)).ToHashSet();
         known.UnionWith(["s", "m", "d", "ve", "re", "tl", "try", "most", "party", "switch", "recommended", "check", "rate"]);
-        // Date qualifiers are not fleet names. ReadNumbers handles the actual dates.
+        // Tarih ifadelerini araç adıyla eşleştirmiyoruz.
         known.UnionWith(["selected", "chosen", "requested", "specified"]);
         var unknown = Regex.Matches(text, "[a-z]+").Any(x => !TravelWords.Contains(x.Value) && !known.Contains(x.Value));
         if (unknown)

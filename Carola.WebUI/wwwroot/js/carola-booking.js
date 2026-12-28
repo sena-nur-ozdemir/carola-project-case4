@@ -39,7 +39,7 @@
         const current = version;
         apply.disabled = true;
         status.textContent = "Checking coupon…";
-        // Never include the licence image in a price preview.
+        // İndirim önizlemesinde belge görseli gönderilmez.
         const body = new URLSearchParams();
         for (const name of ["CarId", "PickupDate", "ReturnDate", "Email", "CouponCode", "__RequestVerificationToken"])
             body.set(name, form.elements[name].value);

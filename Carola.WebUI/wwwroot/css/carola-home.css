@@ -1,4 +1,4 @@
-﻿/* Public header: one navigation row, in normal document flow. */
+﻿/* Üst menü sayfayla birlikte kayar. */
 .header.home-three.carola-public-header {
     position: relative;
     top: 0;
@@ -113,7 +113,6 @@
     }
 }
 
-/* Homepage only. Keep the public template and existing catalog / booking screens. */
 .carola-home {
     --home-ink: #14171c;
     --home-red: #fa263e;

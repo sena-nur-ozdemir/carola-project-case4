@@ -1,5 +1,4 @@
 ﻿(() => {
-    // The template opens the mobile drawer; close it when a navigation link is selected.
     const mobileMenu = document.querySelector('.carola-public-header .mobile-menu');
     if (mobileMenu) {
         mobileMenu.addEventListener('click', event => {

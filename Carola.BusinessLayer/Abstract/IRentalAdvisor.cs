@@ -6,5 +6,5 @@ public interface IRentalAdvisor
     Task<int> PickAsync(string[] priorities, IReadOnlyList<RentalOption> options, CancellationToken token);
 }
 
-// The model only sees public specifications, never a Car or a reservation.
+// Modele yalnızca öneri için gereken araç özellikleri gönderilir.
 public record RentalOption(decimal Price, int Seats, int BootLitres, bool Automatic, int Year);

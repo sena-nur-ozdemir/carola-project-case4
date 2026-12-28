@@ -2,7 +2,7 @@ namespace Carola.WebUI.Models;
 
 public static class EnglishDisplay
 {
-    // Translate branch descriptors only for display. Edit forms keep the stored name.
+    // Şube adını yalnızca ekranda İngilizce gösteriyoruz.
     public static string BranchName(string name)
     {
         const string airport = " Havalimanı";
@@ -14,7 +14,7 @@ public static class EnglishDisplay
         return name;
     }
 
-    // Older bookings store the original delivery message rather than an error code.
+    // Eski kayıtlarda hata kodu yerine mesaj metni bulunuyor.
     public static string OfferError(string message) => message switch
     {
         "E-posta modu kapalı veya hatalı. OfferMail ayarlarını kontrol edin." =>

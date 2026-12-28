@@ -1,4 +1,3 @@
-// Browsers may show native validation prompts in the device language.
 (() => {
     function messageFor(field) {
         const state = field.validity;
@@ -24,7 +23,7 @@
         const field = event.target;
         if (field.validity.customError) return;
         field.setCustomValidity(messageFor(field));
-        // Clear the temporary prompt after the browser reports it, even for autofill or a form reset.
+        // Tarayıcı mesajı gösterdikten sonra geçici hatayı temizliyoruz.
         setTimeout(() => field.setCustomValidity(''), 0);
     }, true);
 })();

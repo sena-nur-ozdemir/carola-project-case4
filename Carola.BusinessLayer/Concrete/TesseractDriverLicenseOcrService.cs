@@ -71,7 +71,7 @@ public class TesseractDriverLicenseOcrService : IDriverLicenseOcrService
                 process.StandardInput.Close();
                 await process.WaitForExitAsync(timeout.Token);
                 string raw = await output;
-                // Never log stderr or recognized identity details.
+                // Kimlik bilgileri içerebileceği için OCR çıktısını loglamıyoruz.
                 _ = await error;
                 if (process.ExitCode != 0)
                     throw new InvalidOperationException("OCR could not read the image. Check the image and installed OCR languages.");

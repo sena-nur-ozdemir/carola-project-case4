@@ -50,7 +50,6 @@ namespace Carola.BusinessLayer.Concrete
                 throw new InvalidOperationException("Select both pickup and return dates.");
             if (query.PickupDate is DateTime pickup && query.ReturnDate is DateTime dropoff)
             {
-                // The booking flow rents by calendar day, including when a URL contains a time.
                 query.PickupDate = pickup.Date;
                 query.ReturnDate = dropoff.Date;
                 if (pickup.Date < DateTime.Today || dropoff.Date <= pickup.Date)

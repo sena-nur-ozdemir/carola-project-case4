@@ -30,7 +30,7 @@ namespace Carola.EntityLayer.Entities
         public decimal DailyPriceSnapshot { get; set; }
         public decimal TotalPrice { get; set; }
 
-        // Only set for a redeemed offer. TotalPrice is the final amount.
+        // TotalPrice, varsa indirim uygulandıktan sonraki tutardır.
         public int? AppliedCouponId { get; set; }
         public Coupon? AppliedCoupon { get; set; }
         public decimal? DiscountAmount { get; set; }

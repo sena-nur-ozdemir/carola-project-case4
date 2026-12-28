@@ -1,6 +1,6 @@
 namespace Carola.EntityLayer.Models;
 
-// Only rental filters are retained between turns. No messages or customer fields.
+// Sohbet boyunca yalnızca kiralama tercihleri saklanır.
 public class AssistantPreferences
 {
     public string? Brand { get; set; }

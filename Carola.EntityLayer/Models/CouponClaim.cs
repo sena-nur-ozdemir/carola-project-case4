@@ -3,7 +3,7 @@ using Carola.EntityLayer.Enums;
 
 namespace Carola.EntityLayer.Models;
 
-// The email-only check is a price preview. The final claim always includes the OCR fields.
+// Önizlemede e-posta yeterlidir. Kayıt sırasında sürücü bilgileri de doğrulanır.
 public sealed record CouponClaim(string Code, string Email, string? FirstName = null,
     string? LastName = null, DateTime? BirthDate = null)
 {

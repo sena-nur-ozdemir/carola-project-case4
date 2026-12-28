@@ -47,7 +47,6 @@ public class ReservationManager : IReservationService
             request.BirthDate == default || request.DriverLicenseIssueDate == default)
             throw new InvalidOperationException("The document dates are invalid. Read the document again.");
 
-        // Only validated data goes to DAL; price and status are never read from a request.
         return _dal.CreatePendingAsync(request with
         {
             PickupDate = dates.Pickup,

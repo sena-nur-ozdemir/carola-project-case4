@@ -31,7 +31,7 @@ public class AssistantManager : IAssistantService
         };
         if (advice != null) return new AssistantReply(advice, []);
 
-        // Look up names before date filtering so an unavailable brand is never silently ignored.
+        // Müsait araç kalmasa da kullanıcının istediği markayı koruyoruz.
         var fleet = await SearchAsync(new CarSearchQuery(), token);
         AssistantRequest.ReadNumbers(text, filters);
         AssistantRequest.ReadFleet(text, filters, fleet);
@@ -88,7 +88,7 @@ public class AssistantManager : IAssistantService
             token.ThrowIfCancellationRequested();
             if (dated)
             {
-                // An overlapping booking can arrive while the model is ranking the shortlist.
+                // Model seçim yaparken araç için yeni bir rezervasyon alınmış olabilir.
                 try
                 {
                     var quote = await _reservations.TGetQuoteAsync(car.CarId, filters.Pickup!.Value, filters.Return!.Value);
@@ -97,7 +97,6 @@ public class AssistantManager : IAssistantService
                 }
                 catch (InvalidOperationException)
                 {
-                    // No verified quote means the car must not be recommended.
                     continue;
                 }
             }

@@ -41,8 +41,7 @@ public class ReservationController : Controller
             await _reservations.TReviewAsync(id, expectedStatus, target, note);
             if (target == ReservationStatus.Approved)
             {
-                // Approval and coupon have already been committed. Mail failure
-                // must never roll back or silently undo that approved booking.
+                // E-posta gönderilemese de rezervasyon onayı ve kupon geçerli kalır.
                 TempData["SuccessMessage"] = "Booking approved. A coupon was created for the next rental.";
                 await DispatchOffer(id, 0);
             }
@@ -86,7 +85,6 @@ public class ReservationController : Controller
         }
     }
 
-    // Temporary development-only test harness. No real identity fields, no OCR bypass on public site.
     [HttpGet]
     public async Task<IActionResult> Demo()
     {

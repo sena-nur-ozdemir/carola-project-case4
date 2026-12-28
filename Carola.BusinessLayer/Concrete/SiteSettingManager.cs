@@ -17,7 +17,7 @@ public class SiteSettingManager : ISiteSettingService
 
     public async Task<SiteSetting?> TGetCurrentAsync()
     {
-        // Scoped to one request. The layout, slider and footer share the same read.
+        // Aynı istekte site ayarlarını bir kez okuyoruz.
         if (!_loaded)
         {
             _current = (await _settings.GetAllAsync()).MaxBy(x => x.SiteSettingId);

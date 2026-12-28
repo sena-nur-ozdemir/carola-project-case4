@@ -4,9 +4,7 @@ using Carola.EntityLayer.Models;
 
 namespace Carola.BusinessLayer.Concrete;
 
-// Rule-based extraction after OCR. Unclear or missing fields fail closed.
-// Supports clearly labelled fields and the numbered front of a driving licence.
-// OCR is not proof of document authenticity or eligibility to drive.
+// OCR yalnızca metni okur, belgenin geçerliliğini doğrulamaz.
 public static class DriverLicenseTextParser
 {
     private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
