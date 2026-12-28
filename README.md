@@ -160,16 +160,15 @@ Gerçek model bağlantısını, OCR ile rezervasyon oluşturmayı, onay e-postas
 
 <details>
 <summary><b>🚗 1. Ana Sayfa ve Araç Kataloğu</b></summary>
-<img width="2304" height="7199" alt="03-Home-Full-Page" src="https://github.com/user-attachments/assets/77d54a73-aeae-426b-a588-4361b1c29650" />
+<img width="2304" height="7199" alt="03-Home-Full-Page" src="https://github.com/user-attachments/assets/77d54a73-aeae-426b-a588-4361b1c29650" /><br><br>
 
+<img width="1920" height="3561" alt="02-Fleet-Page-1" src="https://github.com/user-attachments/assets/169ba343-3c7f-4139-8ce7-9e61b4a1d92f" /><br><br>
 
-<img width="1920" height="3561" alt="02-Fleet-Page-1" src="https://github.com/user-attachments/assets/169ba343-3c7f-4139-8ce7-9e61b4a1d92f" />
+<img width="1920" height="2708" alt="04-Filtered-Results" src="https://github.com/user-attachments/assets/ce3c63b1-b2e3-4acc-be7b-1f7857d9db39" /><br><br>
 
-<img width="1920" height="2708" alt="04-Filtered-Results" src="https://github.com/user-attachments/assets/ce3c63b1-b2e3-4acc-be7b-1f7857d9db39" />
+<img width="1920" height="2503" alt="05-Booking" src="https://github.com/user-attachments/assets/d6e5681e-3b39-493b-8a25-1dca6cf200e8" /><br><br>
 
-<img width="1920" height="2503" alt="05-Booking" src="https://github.com/user-attachments/assets/d6e5681e-3b39-493b-8a25-1dca6cf200e8" />
-
-<img width="1920" height="1745" alt="06-Reserved-Dates" src="https://github.com/user-attachments/assets/52c408eb-da48-4f86-b92f-d1dfd3e58e84" />
+<img width="1920" height="1745" alt="06-Reserved-Dates" src="https://github.com/user-attachments/assets/52c408eb-da48-4f86-b92f-d1dfd3e58e84" /><br><br>
 
 <img width="1920" height="2311" alt="01-BMW-320i" src="https://github.com/user-attachments/assets/ee6bd947-5a99-487c-a4ba-fb22b009ba42" />
 
@@ -178,22 +177,21 @@ Gerçek model bağlantısını, OCR ile rezervasyon oluşturmayı, onay e-postas
 <details>
 <summary><b>🤖 2. Carola AI Assistant</b></summary>
     
-<img width="780" height="1270" alt="01-Welcome" src="https://github.com/user-attachments/assets/20a7ffdd-ef74-4535-bc3d-05c6a22cacfb" />
+<img width="780" height="1270" alt="01-Welcome" src="https://github.com/user-attachments/assets/20a7ffdd-ef74-4535-bc3d-05c6a22cacfb" /><br><br>
 
-<img width="780" height="1270" alt="03-Family-Trip-1" src="https://github.com/user-attachments/assets/4135f195-ea1a-48b2-8fb5-1e8fab7f2345" />
+<img width="780" height="1270" alt="03-Family-Trip-1" src="https://github.com/user-attachments/assets/4135f195-ea1a-48b2-8fb5-1e8fab7f2345" /><br><br>
 
-<img width="780" height="1270" alt="03-Family-Trip-2" src="https://github.com/user-attachments/assets/ab245007-5660-4a7e-a272-7bb919bc6be3" />
+<img width="780" height="1270" alt="03-Family-Trip-2" src="https://github.com/user-attachments/assets/ab245007-5660-4a7e-a272-7bb919bc6be3" /><br><br>
 
-<img width="780" height="1270" alt="04-Three-Day-Price-1" src="https://github.com/user-attachments/assets/90e4ce78-780b-47a9-a445-63a55350044a" />
+<img width="780" height="1270" alt="04-Three-Day-Price-1" src="https://github.com/user-attachments/assets/90e4ce78-780b-47a9-a445-63a55350044a" /><br><br>
 
+<img width="780" height="1270" alt="05-Availability-Check" src="https://github.com/user-attachments/assets/a9453e41-4742-4b8f-b93b-55f905c77f12" /><br><br>
 
-<img width="780" height="1270" alt="05-Availability-Check" src="https://github.com/user-attachments/assets/a9453e41-4742-4b8f-b93b-55f905c77f12" />
+<img width="780" height="1270" alt="06-Istanbul-Alternatives-1" src="https://github.com/user-attachments/assets/675857b1-94a7-4bfe-a88b-3354015b8d81" /><br><br>
 
-<img width="780" height="1270" alt="06-Istanbul-Alternatives-1" src="https://github.com/user-attachments/assets/675857b1-94a7-4bfe-a88b-3354015b8d81" />
+<img width="780" height="1270" alt="06-Istanbul-Alternatives-2" src="https://github.com/user-attachments/assets/b1dd5683-74cc-444d-9749-c0f000284027" /><br><br>
 
-<img width="780" height="1270" alt="06-Istanbul-Alternatives-2" src="https://github.com/user-attachments/assets/b1dd5683-74cc-444d-9749-c0f000284027" />
-
-<img width="780" height="1270" alt="06-Istanbul-Alternatives-3" src="https://github.com/user-attachments/assets/e3ed64b1-7bad-4204-b66a-860f963007be" />
+<img width="780" height="1270" alt="06-Istanbul-Alternatives-3" src="https://github.com/user-attachments/assets/e3ed64b1-7bad-4204-b66a-860f963007be" /><br><br>
 
 <img width="780" height="1270" alt="07-Coupon-Guide" src="https://github.com/user-attachments/assets/c8befe35-4b9d-416a-ab77-35d2c1e5f20a" />
 
@@ -202,11 +200,11 @@ Gerçek model bağlantısını, OCR ile rezervasyon oluşturmayı, onay e-postas
 <details>
 <summary><b>🪪 3. OCR ve Rezervasyon Süreci</b></summary>
     
-<img width="1920" height="2488" alt="01-Driver-Document-Upload" src="https://github.com/user-attachments/assets/d396d25f-457d-43de-bdf3-f356dc9adaa1" />
+<img width="1920" height="2488" alt="01-Driver-Document-Upload" src="https://github.com/user-attachments/assets/d396d25f-457d-43de-bdf3-f356dc9adaa1" /><br><br>
 
-<img width="1920" height="2034" alt="02-OCR-Extracted-Details" src="https://github.com/user-attachments/assets/1f61f57f-81da-4a98-ae27-cdcec37b81da" />
+<img width="1920" height="2034" alt="02-OCR-Extracted-Details" src="https://github.com/user-attachments/assets/1f61f57f-81da-4a98-ae27-cdcec37b81da" /><br><br>
 
-<img width="1920" height="1304" alt="03-Booking-Received" src="https://github.com/user-attachments/assets/dbfc0812-9c34-4fd1-92e7-e79a65b16f81" />
+<img width="1920" height="1304" alt="03-Booking-Received" src="https://github.com/user-attachments/assets/dbfc0812-9c34-4fd1-92e7-e79a65b16f81" /><br><br>
 
 <img width="2300" height="1250" alt="04-Admin-Pending-Approval" src="https://github.com/user-attachments/assets/c6203eb3-3e3f-4fe5-aa8b-47c60007f932" />
 
@@ -214,15 +212,15 @@ Gerçek model bağlantısını, OCR ile rezervasyon oluşturmayı, onay e-postas
 
 <details>
 <summary><b>📧 4. SMTP E-posta ve %30 Kupon Sistemi</b></summary>
-<img width="2300" height="1766" alt="05-Admin-Approval-and-Active-Coupon" src="https://github.com/user-attachments/assets/ca466115-7e72-4c61-b93b-605f0b92acdc" />
+<img width="2300" height="1766" alt="05-Admin-Approval-and-Active-Coupon" src="https://github.com/user-attachments/assets/ca466115-7e72-4c61-b93b-605f0b92acdc" /><br><br>
 
-<img width="1920" height="2133" alt="01-Booking-Confirmation-and-Coupon" src="https://github.com/user-attachments/assets/f7daffeb-91a9-4e38-94d5-e00f7eba6f39" />
+<img width="1920" height="2133" alt="01-Booking-Confirmation-and-Coupon" src="https://github.com/user-attachments/assets/f7daffeb-91a9-4e38-94d5-e00f7eba6f39" /><br><br>
 
-<img width="1920" height="2583" alt="06-Apply-30-Percent-Coupon" src="https://github.com/user-attachments/assets/003ac9f5-8a61-4101-bc66-14c7fe4c83c8" />
+<img width="1920" height="2583" alt="06-Apply-30-Percent-Coupon" src="https://github.com/user-attachments/assets/003ac9f5-8a61-4101-bc66-14c7fe4c83c8" /><br><br>
 
-<img width="1920" height="2246" alt="07-Discounted-Booking-Review" src="https://github.com/user-attachments/assets/9c2f49d2-43d3-4819-9cb6-127c69d3b96c" />
+<img width="1920" height="2246" alt="07-Discounted-Booking-Review" src="https://github.com/user-attachments/assets/9c2f49d2-43d3-4819-9cb6-127c69d3b96c" /><br><br>
 
-<img width="1920" height="1304" alt="08-Second-Booking-Received" src="https://github.com/user-attachments/assets/1dba4cef-51cb-4195-84e1-eca7e8058039" />
+<img width="1920" height="1304" alt="08-Second-Booking-Received" src="https://github.com/user-attachments/assets/1dba4cef-51cb-4195-84e1-eca7e8058039" /><br><br>
 
 <img width="2300" height="1730" alt="09-Admin-Reserved-Coupon-and-Discount" src="https://github.com/user-attachments/assets/5a032f90-14d2-451d-8dbb-7e1873616990" />
 
@@ -238,49 +236,49 @@ Gerçek model bağlantısını, OCR ile rezervasyon oluşturmayı, onay e-postas
 
 ### Araç ve Katalog Yönetimi
 
-<img width="1920" height="2154" alt="01-Cars" src="https://github.com/user-attachments/assets/b8b75a46-01fa-4942-9aff-b1d2e19580a8" />
+<img width="1920" height="2154" alt="01-Cars" src="https://github.com/user-attachments/assets/b8b75a46-01fa-4942-9aff-b1d2e19580a8" /><br><br>
 
-<img width="1920" height="1350" alt="02-Create-Car" src="https://github.com/user-attachments/assets/f2de1a85-6f43-4f32-9904-00200c9d72a0" />
+<img width="1920" height="1350" alt="02-Create-Car" src="https://github.com/user-attachments/assets/f2de1a85-6f43-4f32-9904-00200c9d72a0" /><br><br>
 
-<img width="1920" height="1355" alt="03-Edit-Car" src="https://github.com/user-attachments/assets/46d378b3-8223-4e90-981f-03710c5799be" />
+<img width="1920" height="1355" alt="03-Edit-Car" src="https://github.com/user-attachments/assets/46d378b3-8223-4e90-981f-03710c5799be" /><br><br>
 
-<img width="1920" height="1290" alt="01-Categories" src="https://github.com/user-attachments/assets/a874b8a7-23d0-4b75-b434-df3cd405d71f" />
+<img width="1920" height="1290" alt="01-Categories" src="https://github.com/user-attachments/assets/a874b8a7-23d0-4b75-b434-df3cd405d71f" /><br><br>
 
-<img width="1920" height="1250" alt="03-Edit-Category" src="https://github.com/user-attachments/assets/4c68befa-2ac6-471c-b760-35c99acdc864" />
+<img width="1920" height="1250" alt="03-Edit-Category" src="https://github.com/user-attachments/assets/4c68befa-2ac6-471c-b760-35c99acdc864" /><br><br>
 
-<img width="2304" height="1577" alt="01-Admin-Brands" src="https://github.com/user-attachments/assets/5223e533-f425-4f52-bb44-9527e3a6dd89" />
+<img width="2304" height="1577" alt="01-Admin-Brands" src="https://github.com/user-attachments/assets/5223e533-f425-4f52-bb44-9527e3a6dd89" /><br><br>
 
-<img width="2304" height="1440" alt="02-Edit-Brand-BMW" src="https://github.com/user-attachments/assets/ad20d5c3-aaa5-4362-b33b-479b9ea28437" />
+<img width="2304" height="1440" alt="02-Edit-Brand-BMW" src="https://github.com/user-attachments/assets/ad20d5c3-aaa5-4362-b33b-479b9ea28437" /><br><br>
 
-<img width="1920" height="1250" alt="01-Car-Reviews" src="https://github.com/user-attachments/assets/495662ad-c5ef-480b-a9b2-84e5e7d3e78c" />
+<img width="1920" height="1250" alt="01-Car-Reviews" src="https://github.com/user-attachments/assets/495662ad-c5ef-480b-a9b2-84e5e7d3e78c" /><br><br>
 
 <img width="1920" height="1250" alt="03-Edit-CarReview" src="https://github.com/user-attachments/assets/31419cfe-0198-4feb-a6ce-3eeedf9c8164" />
 
 ### Rezervasyon Yönetimi
 
-<img width="2300" height="1730" alt="01-Reservations" src="https://github.com/user-attachments/assets/4d5d92ca-e8db-4595-ae82-aa06a38aeda2" />
+<img width="2300" height="1730" alt="01-Reservations" src="https://github.com/user-attachments/assets/4d5d92ca-e8db-4595-ae82-aa06a38aeda2" /><br><br>
 
 <img width="2300" height="1250" alt="03-Approved-Bookings" src="https://github.com/user-attachments/assets/b550688d-9188-4cbf-bcf8-12b93b4d8910" />
 
 ### Lokasyon ve Şube Yönetimi
 
-<img width="1920" height="1250" alt="01-Locations" src="https://github.com/user-attachments/assets/7857fcb5-65e3-4218-be5c-5e929af8ee91" />
+<img width="1920" height="1250" alt="01-Locations" src="https://github.com/user-attachments/assets/7857fcb5-65e3-4218-be5c-5e929af8ee91" /><br><br>
 
-<img width="1920" height="1250" alt="03-Edit-Location" src="https://github.com/user-attachments/assets/b65d76c3-a9e6-47f0-9506-4fb4852d3412" />
+<img width="1920" height="1250" alt="03-Edit-Location" src="https://github.com/user-attachments/assets/b65d76c3-a9e6-47f0-9506-4fb4852d3412" /><br><br>
 
-<img width="1920" height="1251" alt="01-Branches" src="https://github.com/user-attachments/assets/cd42d932-6afe-4de2-bc81-2e012ba574fb" />
+<img width="1920" height="1251" alt="01-Branches" src="https://github.com/user-attachments/assets/cd42d932-6afe-4de2-bc81-2e012ba574fb" /><br><br>
 
 <img width="1920" height="1250" alt="03-Edit-Branch" src="https://github.com/user-attachments/assets/661c6e12-e40c-4d90-ac69-48747dce9207" />
 
 ### Site İçerik Yönetimi
 
-<img width="1920" height="1258" alt="01-Slider" src="https://github.com/user-attachments/assets/fcdfb76e-069d-4047-b97e-0c60a7fc8a98" />
+<img width="1920" height="1258" alt="01-Slider" src="https://github.com/user-attachments/assets/fcdfb76e-069d-4047-b97e-0c60a7fc8a98" /><br><br>
 
-<img width="1920" height="1250" alt="03-Edit-Slider" src="https://github.com/user-attachments/assets/88d7df46-cbc7-48d8-8005-e146489c09dd" />
+<img width="1920" height="1250" alt="03-Edit-Slider" src="https://github.com/user-attachments/assets/88d7df46-cbc7-48d8-8005-e146489c09dd" /><br><br>
 
-<img width="1920" height="1250" alt="01-We-Are-the-Best" src="https://github.com/user-attachments/assets/44715ba7-6489-41e2-9bae-219577904741" />
+<img width="1920" height="1250" alt="01-We-Are-the-Best" src="https://github.com/user-attachments/assets/44715ba7-6489-41e2-9bae-219577904741" /><br><br>
 
-<img width="1920" height="1250" alt="03-Edit-WhyChooseUs" src="https://github.com/user-attachments/assets/cd9bd756-8b9b-4dea-a2d1-ba503dd45ea9" />
+<img width="1920" height="1250" alt="03-Edit-WhyChooseUs" src="https://github.com/user-attachments/assets/cd9bd756-8b9b-4dea-a2d1-ba503dd45ea9" /><br><br>
 
 <img width="1920" height="1250" alt="01-Site-Settings" src="https://github.com/user-attachments/assets/210d2ddb-976d-48d3-978b-fe4b73b3e49a" />
 
