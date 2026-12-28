@@ -27,8 +27,14 @@
         </div>
         <div class="mb-3">
             <label asp-for="LogoUrl" class="form-label"></label>
-            <input asp-for="LogoUrl" class="form-control" placeholder="https://..." />
+            <input asp-for="LogoUrl" class="form-control" placeholder="/carola-demo/brands/bmw.png or https://..." />
             <span asp-validation-for="LogoUrl" class="text-danger"></span>
+            @if (PublicImage.Url(Model.LogoUrl) is string logo)
+            {
+                <div class="brand-logo-frame mt-3">
+                    <img src="@logo" alt="@Model.BrandName logo" onerror="this.parentElement.hidden = true" />
+                </div>
+            }
         </div>
         <div class="form-check mb-3">
             <input asp-for="IsFeatured" class="form-check-input" />

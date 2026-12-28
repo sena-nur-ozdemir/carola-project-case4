@@ -1,8 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Carola.WebUI.Models;
 
 namespace Carola.WebUI.Areas.Admin.Models
 {
-    public class BrandFormViewModel
+    public class BrandFormViewModel : IValidatableObject
     {
         public int BrandId { get; set; }
 
@@ -15,7 +16,6 @@ namespace Carola.WebUI.Areas.Admin.Models
         [Display(Name = "Country")]
         public string? Country { get; set; }
 
-        [Url(ErrorMessage = "Enter a valid URL.")]
         [Display(Name = "Logo URL")]
         public string? LogoUrl { get; set; }
 
@@ -24,5 +24,11 @@ namespace Carola.WebUI.Areas.Admin.Models
 
         [Display(Name = "Active")]
         public bool IsActive { get; set; } = true;
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (!string.IsNullOrWhiteSpace(LogoUrl) && PublicImage.Url(LogoUrl) == null)
+                yield return new ValidationResult("Enter a local image path starting with / or a valid HTTP or HTTPS URL.", [nameof(LogoUrl)]);
+        }
     }
 }

@@ -110,7 +110,11 @@ public class EfDemoContentDal : IDemoContentDal
         {
             var match = brands.Where(b => Same(b.BrandName, name)).OrderByDescending(b => b.IsActive).FirstOrDefault();
             if (match != null) return match;
-            var brand = new Brand { BrandName = name, Country = country, IsActive = true, IsFeatured = true };
+            var brand = new Brand
+            {
+                BrandName = name, Country = country, IsActive = true, IsFeatured = true,
+                LogoUrl = $"/carola-demo/brands/{name.ToLowerInvariant()}.png"
+            };
             brands.Add(brand); _db.Brands.Add(brand); addedBrands++;
             return brand;
         }
